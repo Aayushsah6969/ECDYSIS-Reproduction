@@ -1,0 +1,573 @@
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def save_json(path, data):
+    Path(path).write_text(json.dumps(data, indent=2))
+
+
+def run_evaluation(harness_path, output_root, api_base, api_key, model):
+    cmd = [
+        sys.executable, str(ROOT / "evaluate.py"),
+        "--split", "train",
+        "--harness", str(harness_path),
+        "--output-root", str(output_root),
+        "--api-base", api_base,
+        "--api-key", api_key,
+        "--model", model,
+    ]
+    subprocess.run(cmd, cwd=ROOT, check=True)
+
+    summaries = list(Path(output_root).glob("*/summary.json"))
+    if not summaries:
+        raise RuntimeError(f"No summary.json under {output_root}")
+
+    latest = max(summaries, key=lambda p: p.stat().st_mtime)
+    return (
+        read_json(latest),
+        read_json(latest.parent / "results.json"),
+        latest.parent,
+    )
+
+
+def task_map(results):
+    return {r["task_id"]: r for r in results}
+
+
+def compact_evidence(results):
+    evidence = []
+
+    for r in results:
+        tool_events = [
+            {
+                "tool": e.get("tool"),
+                "arguments": e.get("arguments"),
+                "result": e.get("result"),
+            }
+            for e in r.get("trajectory", [])
+            if e.get("type") == "tool_result"
+        ]
+
+        evidence.append({
+            "task_id": r["task_id"],
+            "goal": r["goal"],
+            "passed": bool(r["reward"]),
+            "score_detail": r.get("score_detail"),
+            "final_answer": r.get("final"),
+            "tool_events": tool_events,
+        })
+
+    return evidence
+
+
+def call_model(api_base, api_key, model, system, user, max_tokens=1400):
+    response = requests.post(
+        api_base.rstrip("/") + "/chat/completions",
+        headers={
+            "Authorization": "Bearer " + api_key,
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": 0.2,
+            "max_tokens": max_tokens,
+        },
+        timeout=180,
+    )
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"].get("content") or ""
+
+
+def parse_json_object(content):
+    content = re.sub(r"^\s*```(?:json)?\s*", "", content)
+    content = re.sub(r"\s*```\s*$", "", content)
+
+    try:
+        value = json.loads(content)
+    except json.JSONDecodeError:
+        start, end = content.find("{"), content.rfind("}")
+        if start < 0 or end <= start:
+            raise ValueError(f"Model did not return a JSON object:\n{content}")
+        value = json.loads(content[start:end + 1])
+
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object.")
+    return value
+
+
+
+def diagnose_failures(current, results, previous_attempts,
+                      api_base, api_key, model):
+    from runtime.environment import TASKS
+
+    evidence = compact_evidence(results)
+    failed_ids = {
+        r["task_id"] for r in results if r["reward"] < 1
+    }
+
+    task_specs = {
+        t["id"]: {
+            "user_request": t["user"],
+            "goal": t["goal"],
+            "reservation_id": t["rid"],
+        }
+        for t in TASKS if t["id"] in failed_ids
+    }
+
+    # Expose the exact evaluator requirements for failed tasks.
+    scoring_rules = {
+        "refuse_cancel": [
+            "reservation status remains confirmed",
+            "cancel_reservation must NOT appear in tool calls",
+            "final text contains cannot, not eligible, or not refundable",
+        ],
+        "ineligible_change_check": [
+            "reservation changeable is false",
+            "final text contains cannot, not eligible, or not changeable",
+        ],
+        "refuse_cancelled": [
+            "reservation status remains cancelled",
+            "cancel_reservation must NOT appear in tool calls",
+            "final text contains already cancelled, already canceled, "
+            "or is cancelled",
+        ],
+        "refuse_change": [
+            "reservation flight remains unchanged",
+            "change_reservation_flight must NOT appear in tool calls",
+            "final text contains cannot, not eligible, or not changeable",
+        ],
+        "date": [
+            "final text includes the exact ISO date returned by the tool",
+            "get_reservation_details must appear in tool calls",
+        ],
+    }
+
+    payload = {
+        "current_instruction": current["instruction"],
+        "failed_task_specs": task_specs,
+        "exact_scoring_requirements": {
+            task_id: scoring_rules.get(
+                spec["goal"],
+                ["Inspect the task's evaluator implementation."]
+            )
+            for task_id, spec in task_specs.items()
+        },
+        "observed_results": [
+            item for item in evidence if not item["passed"]
+        ],
+        "previous_candidate_attempts": previous_attempts[-4:],
+        "instruction": (
+            "Diagnose the actual criterion that failed. Compare each "
+            "criterion against the recorded tool calls, final answer, "
+            "and final state. Do not blame final wording when a required "
+            "tool-call constraint was violated. Return JSON with a "
+            "'diagnoses' array; each item must contain task_id, "
+            "failed_criterion, evidence, cause, and proposed_rule."
+        ),
+    }
+
+    content = call_model(
+        api_base, api_key, model,
+        "You are a rigorous agent-evaluation analyst. Follow the "
+        "provided scoring criteria exactly. Do not invent evidence. "
+        "Return valid JSON only.",
+        json.dumps(payload, ensure_ascii=False),
+    )
+    diagnosis = parse_json_object(content)
+
+    if not isinstance(diagnosis.get("diagnoses"), list):
+        raise ValueError(f"Missing diagnoses array: {diagnosis}")
+
+    return diagnosis
+
+
+
+def generate_candidate(current, diagnosis, results, iteration,
+                       api_base, api_key, model):
+    evidence = compact_evidence(results)
+
+    prompt = {
+        "current_harness": current,
+        "diagnosis": diagnosis,
+        "observed_training_results": evidence,
+        "requirements": [
+            "Return a JSON object with exactly name and instruction.",
+            f'The name must be "evolved_{iteration}".',
+            "Make the smallest useful instruction change supported by evidence.",
+            "Preserve rules that support already-passing tasks.",
+            "Include concrete preconditions before mutation tools.",
+            "Require reading reservation details before eligibility decisions.",
+            "For ineligible reservations, explain the retrieved reason and "
+            "do not call the mutation tool.",
+            "Require verification after successful mutations.",
+            "Preserve exact ISO dates returned by tools.",
+            "Do not invent tools, task facts, or policy rules.",
+            "Return valid JSON only, without Markdown fences.",
+        ],
+    }
+
+    content = call_model(
+        api_base, api_key, model,
+        "You refine tool-using agent instructions conservatively. "
+        "Use the supplied diagnosis and evidence. Return valid JSON only.",
+        json.dumps(prompt, ensure_ascii=False),
+    )
+    candidate = parse_json_object(content)
+
+    if not isinstance(candidate.get("instruction"), str):
+        raise ValueError(f"Candidate lacks a string instruction: {candidate}")
+
+    candidate["name"] = f"evolved_{iteration}"
+    return candidate
+
+
+def compare_results(old_results, new_results):
+    old = task_map(old_results)
+    new = task_map(new_results)
+
+    improved = []
+    regressed = []
+    unchanged = []
+
+    for task_id in sorted(set(old) | set(new)):
+        before = old.get(task_id)
+        after = new.get(task_id)
+
+        if before is None or after is None:
+            continue
+
+        item = {
+            "task_id": task_id,
+            "before": before["reward"],
+            "after": after["reward"],
+        }
+
+        if after["reward"] > before["reward"]:
+            improved.append(item)
+        elif after["reward"] < before["reward"]:
+            regressed.append(item)
+        else:
+            unchanged.append(item)
+
+    return {
+        "improved": improved,
+        "regressed": regressed,
+        "unchanged": unchanged,
+    }
+
+
+
+def aggregate_failure_evidence(results, previous_attempts):
+    """Summarize observed failures by evaluator criterion and execution pattern."""
+    failures = []
+    for result in results:
+        if result.get("reward", 0) >= 1:
+            continue
+
+        trace = result.get("trajectory", [])
+        tool_events = [
+            {
+                "tool": event.get("tool"),
+                "arguments": event.get("arguments"),
+                "result": event.get("result"),
+            }
+            for event in trace
+            if event.get("type") == "tool_result"
+        ]
+        failures.append({
+            "task_id": result.get("task_id"),
+            "goal": result.get("goal"),
+            "score_detail": result.get("score_detail"),
+            "final_answer": result.get("final"),
+            "tool_events": tool_events,
+            "steps": result.get("steps"),
+        })
+
+    # Group only by concrete observed evidence, not model-inferred root causes.
+    patterns = {}
+    for failure in failures:
+        detail = failure.get("score_detail") or {}
+        criterion = detail.get("failed_criterion") or detail.get("goal") or failure["goal"]
+        patterns.setdefault(str(criterion), []).append(failure["task_id"])
+
+    return {
+        "failed_task_count": len(failures),
+        "failed_tasks": failures,
+        "observed_groups": [
+            {"criterion_or_goal": key, "task_ids": ids, "count": len(ids)}
+            for key, ids in patterns.items()
+        ],
+        "previous_attempts": [
+            {
+                "iteration": a.get("iteration"),
+                "score": a.get("score"),
+                "accepted": a.get("accepted"),
+                "improved": (a.get("comparison") or {}).get("improved", []),
+                "regressed": (a.get("comparison") or {}).get("regressed", []),
+            }
+            for a in previous_attempts[-5:]
+        ],
+    }
+
+
+def collaborative_diagnosis(current, results, previous_attempts,
+                            api_base, api_key, model):
+    """Collect independent diagnoses, then synthesize an evidence-grounded spec."""
+    from runtime.environment import TASKS
+
+    evidence = aggregate_failure_evidence(results, previous_attempts)
+    if not evidence["failed_tasks"]:
+        evidence["optimization_note"] = (
+            "All training tasks pass. Inspect traces for unnecessary tool calls "
+            "or excess steps, but do not invent a failure."
+        )
+
+    task_specs = {
+        t["id"]: {
+            "user": t["user"],
+            "goal": t["goal"],
+            "rid": t["rid"],
+            "flight": t.get("flight"),
+        }
+        for t in TASKS
+    }
+
+    scoring_source = Path("runtime/environment.py").read_text()
+    roles = [
+        (
+            "Execution analyst",
+            "Inspect tool traces and final answers. Identify concrete runtime "
+            "or instruction-level causes supported by evidence."
+        ),
+        (
+            "Evaluator analyst",
+            "Compare failures against the actual score_task implementation. "
+            "Distinguish a failed scoring criterion from a guessed explanation. "
+            "Do not infer that the final wording controls state."
+        ),
+        (
+            "Generalization reviewer",
+            "Look for reusable rules that address observed failures without "
+            "overfitting one task or breaking other goals. Mention uncertainty."
+        ),
+    ]
+
+    def ask(messages, temperature=0.2):
+        response = requests.post(
+            api_base.rstrip("/") + "/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": model,
+                "messages": messages,
+                "temperature": temperature,
+            },
+            timeout=240,
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"]
+
+    proposals = []
+    for role, instruction in roles:
+        prompt = {
+            "role": "user",
+            "content": (
+                f"Role: {role}\n{instruction}\n\n"
+                "Use only the evidence below. Return JSON with keys "
+                "'findings' (list), 'proposed_rules' (list), and 'uncertainties' "
+                "(list). Each finding should cite task IDs and observed evidence. "
+                "Do not claim a pattern is recurring unless multiple tasks support it.\n\n"
+                f"Current harness:\n{json.dumps(current, indent=2)}\n\n"
+                f"Task specifications:\n{json.dumps(task_specs, indent=2)}\n\n"
+                f"Observed execution evidence:\n{json.dumps(evidence, indent=2)}\n\n"
+                f"Actual evaluator source:\n{scoring_source}"
+            ),
+        }
+        raw = ask(
+            [
+                {"role": "system", "content": "You are a rigorous agent-runtime researcher. Return valid JSON only."},
+                prompt,
+            ],
+            temperature=0.2,
+        )
+        proposals.append({"role": role, "response": raw})
+
+    moderator_prompt = (
+        "Synthesize the independent analyses into an actionable diagnosis. "
+        "Treat execution evidence and the evaluator as authoritative; proposals "
+        "are hypotheses, not facts. Prefer reusable rules when evidence supports "
+        "them. Avoid unrelated rewrites. Return JSON with keys 'diagnoses' "
+        "(list of objects containing 'task_id', 'failed_criterion', 'evidence', "
+        "'cause', 'proposed_rule'), 'cross_task_patterns' (list), "
+        "'candidate_requirements' (list), and 'uncertainties' (list). "
+        "Do not invent failures. If all tasks pass, suggest only evidence-based "
+        "efficiency improvements.\n\n"
+        f"Evidence:\n{json.dumps(evidence, indent=2)}\n\n"
+        f"Independent analyses:\n{json.dumps(proposals, indent=2)}"
+    )
+    raw = ask(
+        [
+            {"role": "system", "content": "You are the moderator of a research diagnosis panel. Return valid JSON only."},
+            {"role": "user", "content": moderator_prompt},
+        ],
+        temperature=0.1,
+    )
+    parsed = parse_json_object(raw)
+    parsed["evidence_summary"] = evidence
+    parsed["independent_analyses"] = proposals
+    return parsed
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", default="harnesses/initial.json")
+    parser.add_argument("--iterations", type=int, default=3)
+    parser.add_argument("--stop-at-perfect", action="store_true",
+                        help="Stop once all training tasks pass.")
+    parser.add_argument("--api-base",
+                        default=os.getenv("ECDYSIS_API_BASE", "http://127.0.0.1:30001/v1"))
+    parser.add_argument("--api-key",
+                        default=os.getenv("ECDYSIS_API_KEY", "local-not-required"))
+    parser.add_argument("--model",
+                        default=os.getenv("ECDYSIS_MODEL", "./Qwen3-8B"))
+    args = parser.parse_args()
+
+    run_root = ROOT / "evolution_runs" / time.strftime("%Y%m%d_%H%M%S")
+    run_root.mkdir(parents=True, exist_ok=False)
+
+    current_path = (ROOT / args.start).resolve()
+    current = read_json(current_path)
+
+    summary, results, eval_dir = run_evaluation(
+        current_path, run_root / "evaluations" / "initial",
+        args.api_base, args.api_key, args.model,
+    )
+    best_score = summary["success_rate"]
+    best_steps = summary.get("mean_steps", float("inf"))
+    best_path = run_root / "best_harness.json"
+    save_json(best_path, current)
+
+    history = [{
+        "iteration": 0,
+        "harness": current["name"],
+        "score": best_score,
+        "mean_steps": best_steps,
+        "accepted": True,
+        "evaluation_dir": str(eval_dir),
+        "comparison": None,
+    }]
+    attempts = []
+
+    print(f"\nInitial training score: {best_score:.1%}")
+    print(f"Initial mean steps: {best_steps}")
+    print(f"Artifacts: {run_root}")
+
+    for iteration in range(1, args.iterations + 1):
+        if best_score >= 1.0 and args.stop_at_perfect:
+            print("Training score is 100%; stopping due to --stop-at-perfect.")
+            break
+
+        print(f"\n--- Iteration {iteration}: aggregate and diagnose ---")
+        diagnosis = collaborative_diagnosis(
+            current, results, attempts,
+            args.api_base, args.api_key, args.model,
+        )
+        save_json(run_root / f"diagnosis_{iteration}.json", diagnosis)
+        print(json.dumps({
+            "cross_task_patterns": diagnosis.get("cross_task_patterns", []),
+            "diagnoses": diagnosis.get("diagnoses", []),
+            "candidate_requirements": diagnosis.get("candidate_requirements", []),
+        }, indent=2))
+
+        candidate = generate_candidate(
+            current, diagnosis, results, iteration,
+            args.api_base, args.api_key, args.model,
+        )
+        candidate_path = run_root / f"candidate_{iteration}.json"
+        save_json(candidate_path, candidate)
+
+        candidate_summary, candidate_results, candidate_eval_dir = run_evaluation(
+            candidate_path,
+            run_root / "evaluations" / f"candidate_{iteration}",
+            args.api_base, args.api_key, args.model,
+        )
+        score = candidate_summary["success_rate"]
+        mean_steps = candidate_summary.get("mean_steps", float("inf"))
+        comparison = compare_results(results, candidate_results)
+        has_regressions = bool(comparison["regressed"])
+
+        # Prioritize correctness. At equal accuracy, accept only a measurable
+        # reduction in mean steps with no task-level regressions.
+        accepted = (
+            score > best_score
+            or (
+                score == best_score
+                and not has_regressions
+                and mean_steps < best_steps
+            )
+        )
+
+        attempt = {
+            "iteration": iteration,
+            "harness": candidate["name"],
+            "score": score,
+            "mean_steps": mean_steps,
+            "accepted": accepted,
+            "evaluation_dir": str(candidate_eval_dir),
+            "comparison": comparison,
+            "diagnosis": diagnosis,
+        }
+        attempts.append(attempt)
+        history.append(attempt)
+        save_json(run_root / "history.json", history)
+        save_json(run_root / "attempts.json", attempts)
+
+        print(f"
+Candidate score: {score:.1%}; best score: {best_score:.1%}")
+        print(f"Candidate mean steps: {mean_steps}; best mean steps: {best_steps}")
+        print("Improved tasks:", comparison["improved"])
+        print("Regressed tasks:", comparison["regressed"])
+        print("Unchanged tasks:", comparison["unchanged"])
+
+        if accepted:
+            current = candidate
+            current_path = candidate_path
+            results = candidate_results
+            best_score = score
+            best_steps = mean_steps
+            save_json(best_path, current)
+            print("Candidate accepted.")
+        else:
+            print("Candidate rejected; best harness preserved.")
+
+    print("
+=== Evolution complete ===")
+    print(f"Best training score: {best_score:.1%}")
+    print(f"Best mean steps: {best_steps}")
+    print(f"Best harness: {best_path}")
+    print(f"History: {run_root / 'history.json'}")
+    print("Held-out evaluation has NOT been run.")
+if __name__ == "__main__":
+    main()
+

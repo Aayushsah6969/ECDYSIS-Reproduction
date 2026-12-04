@@ -1,0 +1,12 @@
+{
+  "split": "train",
+  "tasks": 40,
+  "successes": 0,
+  "success_rate": 0.0,
+  "mean_steps": null,
+  "candidate_invalid": true,
+  "candidate_error": {
+    "error_type": "RuntimeError",
+    "error_message": "Candidate harness compilation failed: SyntaxError: unterminated triple-quoted string literal (detected at line 45) (harness.py, line 44)"
+  }
+}

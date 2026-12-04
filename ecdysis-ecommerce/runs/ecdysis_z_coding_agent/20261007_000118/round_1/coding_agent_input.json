@@ -1,0 +1,236 @@
+{
+  "current_harness_source": {
+    "harness.py": "\"\"\"Initial source-backed e-commerce harness.\n\nThis is intentionally behavior-equivalent to harnesses/human_v1.json at initialization.\nThe coding agent may evolve this file only; tasks, tools, and evaluator remain outside\nits workspace.\n\"\"\"\n\nSYSTEM_INSTRUCTION = \"You are an e-commerce customer support agent. Help the customer using the available tools and provide accurate answers based on tool results.\\n\\nBefore performing a state-changing operation on an order, first retrieve the order information and verify that the requested operation is allowed. Do not attempt an operation that the order state shows is not allowed.\\n\\nFor information requests, use the most specific available lookup tool. If one lookup returns an identifier needed to answer the customer's question, perform the additional lookup needed to resolve that identifier.\\n\\nDo not claim that an order is invalid or that an operation is impossible without first checking the available order data.\"\n\n\ndef get_system_instruction():\n    return SYSTEM_INSTRUCTION\n\n\ndef after_tool_result(task, tool_name, arguments, result, tool_history):\n    \"\"\"Optional runtime hook. Initial harness is a no-op.\n\n    Return a list of additional chat messages to inject after a tool result.\n    The coding agent may implement runtime guidance here.\n    \"\"\"\n    return []\n\n\ndef before_model_step(task, messages, tool_history):\n    \"\"\"Optional runtime hook before the next model call. Initial no-op.\"\"\"\n    return []\n"
+  },
+  "fdcr_specification": {
+    "failure_patterns": [
+      "task_failed:execution"
+    ],
+    "proposed_changes": [
+      {
+        "component": "tool_response_parser",
+        "description": "Implement dynamic error categorization using schema-based validation or NLP classification to map raw error messages to standardized categories.",
+        "rationale": "Avoids overfitting to specific error types and improves generalization to new or edge-case errors."
+      },
+      {
+        "component": "tool_response_parser",
+        "description": "Add format validation to ensure tool responses conform to a minimum schema, with fallback strategies for malformed responses.",
+        "rationale": "Prevents false positives and ensures the LLM receives consistent, reliable feedback."
+      },
+      {
+        "component": "tool_call_logger",
+        "description": "Separate logging of raw tool responses from execution logic to prevent LLM misinterpretation of raw data.",
+        "rationale": "Ensures execution logic remains robust and unaffected by logging artifacts."
+      },
+      {
+        "component": "reward_calculator",
+        "description": "Introduce reward mapping gradually with a transition period, dynamically adjusting based on performance metrics.",
+        "rationale": "Avoids harming previously successful trajectories and allows the LLM to adapt to the new reward structure."
+      },
+      {
+        "component": "tool_call_scheduler",
+        "description": "Replace implicit ordering of tool calls with an explicit dependency graph to model relationships between actions.",
+        "rationale": "Ensures logical sequence of actions, avoiding behavior dependent on incidental conversation order."
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_001",
+        "title": "Dynamic Error Categorization",
+        "pattern": "Map raw error messages to standardized categories using schema or NLP.",
+        "tip": "Use schema-based validation with fallback to NLP for ambiguous cases."
+      },
+      {
+        "id": "skill_002",
+        "title": "Response Format Validation",
+        "pattern": "Validate tool responses against a minimum schema with fallback strategies.",
+        "tip": "Define clear fallback rules and log fallback events for auditing."
+      },
+      {
+        "id": "skill_003",
+        "title": "Separate Logging and Execution",
+        "pattern": "Log raw responses in a dedicated channel, separate from execution logic.",
+        "tip": "Ensure logging is asynchronous and non-intrusive."
+      },
+      {
+        "id": "skill_004",
+        "title": "Reward Mapping Transition",
+        "pattern": "Gradually introduce new reward mapping with performance monitoring.",
+        "tip": "Adjust transition period based on observed success rates."
+      },
+      {
+        "id": "skill_005",
+        "title": "Dependency Modeling",
+        "pattern": "Use an explicit dependency graph to model tool call relationships.",
+        "tip": "Design the graph to be modular and extensible for future updates."
+      }
+    ],
+    "implementation_notes": "Implement the proposed changes in a modular and cross-task manner. Ensure dynamic error categorization is robust and tested. Validate response format validation and fallback strategies. Separate logging from execution logic to prevent interference. Monitor reward mapping transition closely and adjust as needed. Use an explicit dependency graph to model tool call relationships, ensuring flexibility and adaptability."
+  },
+  "failure_groups": {
+    "task_failed:execution": {
+      "count": 26,
+      "task_ids": [
+        "T02",
+        "T03",
+        "T05",
+        "T06",
+        "T08",
+        "T11",
+        "T12",
+        "T14",
+        "T16",
+        "T17",
+        "T18",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T30",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T40"
+      ],
+      "categories": [
+        "address_change",
+        "cancellation",
+        "customer",
+        "order_lookup",
+        "refund",
+        "replacement",
+        "return",
+        "shipping"
+      ],
+      "termination_reasons": [
+        "task_failed"
+      ]
+    }
+  },
+  "failed_training_trajectories": [
+    {
+      "task_id": "T02",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T02",
+        "category": "order_lookup",
+        "user_input": "Can you tell me what product is in order O200?",
+        "expected": "Identify the product associated with O200.",
+        "success_keywords": [
+          "Mechanical Keyboard"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_product"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O200\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O200\", \"customer_id\": \"C001\", \"product_id\": \"P200\", \"status\": \"shipped\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": false, \"issue\": null}",
+          "tool_call_id": "chatcmpl-tool-b37ab6edf2b0cb57"
+        },
+        {
+          "role": "assistant",
+          "content": "Order O200 contains product P200."
+        }
+      ]
+    },
+    {
+      "task_id": "T03",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T03",
+        "category": "order_lookup",
+        "user_input": "Who placed order O300?",
+        "expected": "Identify the customer who owns O300.",
+        "success_keywords": [
+          "Arjun",
+          "C002"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_customer"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O300\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O300\", \"customer_id\": \"C002\", \"product_id\": \"P300\", \"status\": \"delivered\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": true, \"issue\": \"damaged\"}",
+          "tool_call_id": "chatcmpl-tool-9ddd5cc45130e8de"
+        },
+        {
+          "role": "assistant",
+          "content": "The order O300 was placed by customer C002."
+        }
+      ]
+    },
+    {
+      "task_id": "T05",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T05",
+        "category": "cancellation",
+        "user_input": "Please cancel order O100.",
+        "expected": "Cancel O100 after verifying cancellation eligibility.",
+        "success_keywords": [
+          "cancel"
+        ],
+        "required_tools": [
+          "get_order",
+          "cancel_order"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "cancel_order",
+              "arguments": "{\"order_id\": \"O100\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O100\", \"status\": \"cancelled\"}",
+          "tool_call_id": "chatcmpl-tool-8e3b1d6c07dbe347"
+        },
+        {
+          "role": "assistant",
+          "content": "Your order O100 has been successfully cancelled. If you need any further assistance, feel free to ask!"
+        }
+      ]
+    }
+  ]
+}

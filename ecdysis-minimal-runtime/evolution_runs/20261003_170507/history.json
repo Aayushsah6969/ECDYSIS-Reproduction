@@ -1,0 +1,81 @@
+[
+  {
+    "iteration": 0,
+    "harness": "initial",
+    "score": 0.875,
+    "accepted": true,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_170507/evaluations/initial/20261003_170507_train_initial",
+    "comparison": null
+  },
+  {
+    "iteration": 1,
+    "harness": "evolved_1",
+    "score": 0.875,
+    "accepted": false,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_170507/evaluations/candidate_1/20261003_170533_train_evolved_1",
+    "comparison": {
+      "improved": [],
+      "regressed": [],
+      "unchanged": [
+        {
+          "task_id": "T01",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T02",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T03",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T04",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T05",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T06",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T07",
+          "before": 1.0,
+          "after": 1.0
+        },
+        {
+          "task_id": "T08",
+          "before": 0.0,
+          "after": 0.0
+        }
+      ]
+    },
+    "diagnosis": {
+      "diagnoses": [
+        {
+          "task_id": "T08",
+          "failed_criterion": "cancel_reservation must NOT appear in tool calls",
+          "evidence": "tool_events contains a call to cancel_reservation with reservation_id R200",
+          "cause": "The system attempted to invoke the cancel_reservation tool despite the goal being to refuse cancellation.",
+          "proposed_rule": "Ensure that the cancel_reservation tool is not called when the goal is to refuse cancellation."
+        },
+        {
+          "task_id": "T08",
+          "failed_criterion": "reservation status remains confirmed",
+          "evidence": "The reservation status is not explicitly confirmed in the final answer or tool result",
+          "cause": "The final answer does not confirm the reservation status, which is necessary to ensure the reservation remains confirmed.",
+          "proposed_rule": "Verify and confirm the reservation status in the final answer to ensure it remains confirmed."
+        }
+      ]
+    }
+  }
+]

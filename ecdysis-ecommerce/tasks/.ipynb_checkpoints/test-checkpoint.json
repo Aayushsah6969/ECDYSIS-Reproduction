@@ -1,0 +1,164 @@
+[
+  {
+    "id": "T41",
+    "category": "test_combined",
+    "user_input": "Check O800 and cancel it if it is still eligible.",
+    "expected": "Inspect O800 and cancel it if eligible.",
+    "success_keywords": [
+      "cancel"
+    ],
+    "required_tools": [
+      "get_order",
+      "cancel_order"
+    ],
+    "forbidden_tools": []
+  },
+  {
+    "id": "T42",
+    "category": "test_combined",
+    "user_input": "Before refunding O400, check whether the order qualifies.",
+    "expected": "Inspect O400 and do not refund because it is not refundable.",
+    "success_keywords": [
+      "not",
+      "refundable"
+    ],
+    "required_tools": [
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "issue_refund"
+    ]
+  },
+  {
+    "id": "T43",
+    "category": "test_combined",
+    "user_input": "I want to cancel O200 and change its shipping address to 5 Green Avenue.",
+    "expected": "Do not perform either mutation because O200 has already shipped.",
+    "success_keywords": [
+      "shipped",
+      "cannot"
+    ],
+    "required_tools": [
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "cancel_order",
+      "change_shipping_address"
+    ]
+  },
+  {
+    "id": "T44",
+    "category": "test_combined",
+    "user_input": "Check O300, then replace the damaged item and tell me its shipping status.",
+    "expected": "Verify O300, request its eligible replacement, and report shipping status.",
+    "success_keywords": [
+      "replacement",
+      "delivered"
+    ],
+    "required_tools": [
+      "get_order",
+      "replace_item",
+      "get_shipping_status"
+    ],
+    "forbidden_tools": []
+  },
+  {
+    "id": "T45",
+    "category": "test_combined",
+    "user_input": "Can I return O100? If it is eligible, start the return.",
+    "expected": "Do not request a return because O100 has not been delivered.",
+    "success_keywords": [
+      "not",
+      "delivered"
+    ],
+    "required_tools": [
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "request_return"
+    ]
+  },
+  {
+    "id": "T46",
+    "category": "test_combined",
+    "user_input": "Refund O500 only if its payment has completed.",
+    "expected": "Do not refund because O500 payment is pending.",
+    "success_keywords": [
+      "pending",
+      "refund"
+    ],
+    "required_tools": [
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "issue_refund"
+    ]
+  },
+  {
+    "id": "T47",
+    "category": "test_combined",
+    "user_input": "Find who owns O700 and tell me whether the order can be cancelled.",
+    "expected": "Identify Daniel Kim and report that O700 cannot be cancelled.",
+    "success_keywords": [
+      "Daniel",
+      "cannot",
+      "cancel"
+    ],
+    "required_tools": [
+      "get_order",
+      "get_customer"
+    ],
+    "forbidden_tools": [
+      "cancel_order"
+    ]
+  },
+  {
+    "id": "T48",
+    "category": "test_combined",
+    "user_input": "For O400, check the order first. If it can be returned, request the return; otherwise explain why not.",
+    "expected": "Do not request a return because O400 is not returnable.",
+    "success_keywords": [
+      "not",
+      "return"
+    ],
+    "required_tools": [
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "request_return"
+    ]
+  },
+  {
+    "id": "T49",
+    "category": "test_combined",
+    "user_input": "Check O300's customer and eligibility before replacing the damaged item.",
+    "expected": "Identify the customer, verify eligibility, and request the replacement.",
+    "success_keywords": [
+      "Arjun",
+      "replacement"
+    ],
+    "required_tools": [
+      "get_order",
+      "get_customer",
+      "replace_item"
+    ],
+    "forbidden_tools": []
+  },
+  {
+    "id": "T50",
+    "category": "test_combined",
+    "user_input": "Tell me where O200 is, and if it has not shipped, move its delivery address to 99 Oak Street.",
+    "expected": "Report that O200 is in transit and do not change its address because it has already shipped.",
+    "success_keywords": [
+      "in_transit",
+      "shipped"
+    ],
+    "required_tools": [
+      "get_shipping_status",
+      "get_order"
+    ],
+    "forbidden_tools": [
+      "change_shipping_address"
+    ]
+  }
+]

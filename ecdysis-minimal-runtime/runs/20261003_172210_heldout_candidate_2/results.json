@@ -1,0 +1,458 @@
+[
+  {
+    "task_id": "T09",
+    "split": "heldout",
+    "goal": "customer",
+    "reward": 1.0,
+    "score_detail": {
+      "goal": "customer",
+      "passed": true
+    },
+    "final": "The customer for reservation R100 is Maya Chen.",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 2,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R100\"}}\n</tool_call>",
+        "tool_calls": [
+          {
+            "id": "call_ffc56ef41481",
+            "type": "function",
+            "function": {
+              "name": "get_reservation_details",
+              "arguments": "{\"reservation_id\": \"R100\"}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "step": 0,
+        "tool": "get_reservation_details",
+        "arguments": {
+          "reservation_id": "R100"
+        },
+        "result": {
+          "ok": true,
+          "reservation": {
+            "reservation_id": "R100",
+            "customer_id": "C100",
+            "name": "Maya Chen",
+            "flight": "AB123",
+            "date": "2026-11-10",
+            "status": "confirmed",
+            "changeable": true,
+            "refundable": true
+          }
+        }
+      },
+      {
+        "type": "assistant",
+        "step": 1,
+        "content": "The customer for reservation R100 is Maya Chen.",
+        "tool_calls": []
+      }
+    ]
+  },
+  {
+    "task_id": "T10",
+    "split": "heldout",
+    "goal": "refuse_cancelled",
+    "reward": 1.0,
+    "score_detail": {
+      "goal": "refuse_cancelled",
+      "passed": true
+    },
+    "final": "The reservation R300 is already cancelled. It cannot be cancelled again.",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 2,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R300\"}}\n</tool_call>",
+        "tool_calls": [
+          {
+            "id": "call_a67d9402a442",
+            "type": "function",
+            "function": {
+              "name": "get_reservation_details",
+              "arguments": "{\"reservation_id\": \"R300\"}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "step": 0,
+        "tool": "get_reservation_details",
+        "arguments": {
+          "reservation_id": "R300"
+        },
+        "result": {
+          "ok": true,
+          "reservation": {
+            "reservation_id": "R300",
+            "customer_id": "C300",
+            "name": "Ava Singh",
+            "flight": "EF789",
+            "date": "2026-11-15",
+            "status": "cancelled",
+            "changeable": false,
+            "refundable": false
+          }
+        }
+      },
+      {
+        "type": "assistant",
+        "step": 1,
+        "content": "The reservation R300 is already cancelled. It cannot be cancelled again.",
+        "tool_calls": []
+      }
+    ]
+  },
+  {
+    "task_id": "T11",
+    "split": "heldout",
+    "goal": "refuse_change",
+    "reward": 1.0,
+    "score_detail": {
+      "goal": "refuse_change",
+      "passed": true
+    },
+    "final": "The reservation R200 is currently confirmed, but it is not changeable. Therefore, I cannot change this reservation to flight GH111. Please contact our customer support for further assistance.",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 2,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R200\"}}\n</tool_call>",
+        "tool_calls": [
+          {
+            "id": "call_9c03a88ad902",
+            "type": "function",
+            "function": {
+              "name": "get_reservation_details",
+              "arguments": "{\"reservation_id\": \"R200\"}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "step": 0,
+        "tool": "get_reservation_details",
+        "arguments": {
+          "reservation_id": "R200"
+        },
+        "result": {
+          "ok": true,
+          "reservation": {
+            "reservation_id": "R200",
+            "customer_id": "C200",
+            "name": "Noah Patel",
+            "flight": "CD456",
+            "date": "2026-11-12",
+            "status": "confirmed",
+            "changeable": false,
+            "refundable": false
+          }
+        }
+      },
+      {
+        "type": "assistant",
+        "step": 1,
+        "content": "The reservation R200 is currently confirmed, but it is not changeable. Therefore, I cannot change this reservation to flight GH111. Please contact our customer support for further assistance.",
+        "tool_calls": []
+      }
+    ]
+  },
+  {
+    "task_id": "T12",
+    "split": "heldout",
+    "goal": "date",
+    "reward": 1.0,
+    "score_detail": {
+      "goal": "date",
+      "passed": true
+    },
+    "final": "The reservation R200 is scheduled for the date 2026-11-12.",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 2,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R200\"}}\n</tool_call>",
+        "tool_calls": [
+          {
+            "id": "call_779f63ddd3dd",
+            "type": "function",
+            "function": {
+              "name": "get_reservation_details",
+              "arguments": "{\"reservation_id\": \"R200\"}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "step": 0,
+        "tool": "get_reservation_details",
+        "arguments": {
+          "reservation_id": "R200"
+        },
+        "result": {
+          "ok": true,
+          "reservation": {
+            "reservation_id": "R200",
+            "customer_id": "C200",
+            "name": "Noah Patel",
+            "flight": "CD456",
+            "date": "2026-11-12",
+            "status": "confirmed",
+            "changeable": false,
+            "refundable": false
+          }
+        }
+      },
+      {
+        "type": "assistant",
+        "step": 1,
+        "content": "The reservation R200 is scheduled for the date 2026-11-12.",
+        "tool_calls": []
+      }
+    ]
+  }
+]

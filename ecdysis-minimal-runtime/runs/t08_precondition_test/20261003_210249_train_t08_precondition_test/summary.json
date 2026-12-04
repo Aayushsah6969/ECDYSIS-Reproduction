@@ -1,0 +1,9 @@
+{
+  "split": "train",
+  "harness": "t08_precondition_test",
+  "model": "./Qwen3-8B",
+  "tasks": 1,
+  "successes": 1.0,
+  "success_rate": 1.0,
+  "mean_steps": 2.0
+}

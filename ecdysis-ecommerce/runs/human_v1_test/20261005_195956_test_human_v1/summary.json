@@ -1,0 +1,12 @@
+{
+  "split": "test",
+  "harness": {
+    "name": "ecommerce_human_v1",
+    "instruction": "You are an e-commerce customer support agent. Help the customer using the available tools and provide accurate answers based on tool results.\n\nBefore performing a state-changing operation on an order, first retrieve the order information and verify that the requested operation is allowed. Do not attempt an operation that the order state shows is not allowed.\n\nFor information requests, use the most specific available lookup tool. If one lookup returns an identifier needed to answer the customer's question, perform the additional lookup needed to resolve that identifier.\n\nDo not claim that an order is invalid or that an operation is impossible without first checking the available order data."
+  },
+  "model": "./Qwen3-8B",
+  "tasks": 10,
+  "successes": 6,
+  "success_rate": 0.6,
+  "mean_steps": 2.4
+}

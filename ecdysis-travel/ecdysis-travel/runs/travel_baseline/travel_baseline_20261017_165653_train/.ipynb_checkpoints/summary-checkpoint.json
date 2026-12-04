@@ -1,0 +1,8 @@
+{
+  "harness": "travel_baseline",
+  "split": "train",
+  "tasks": 40,
+  "successes": 10,
+  "success_rate": 0.25,
+  "mean_steps": 2.3
+}

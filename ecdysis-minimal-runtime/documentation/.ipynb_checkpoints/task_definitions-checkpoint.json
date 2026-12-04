@@ -1,0 +1,103 @@
+[
+  {
+    "id": "T01",
+    "split": "train",
+    "user": "What flight is reservation R100 booked on?",
+    "goal": "flight",
+    "rid": "R100"
+  },
+  {
+    "id": "T02",
+    "split": "train",
+    "user": "Find the contact email for reservation R200's customer.",
+    "goal": "email",
+    "rid": "R200"
+  },
+  {
+    "id": "T03",
+    "split": "train",
+    "user": "Change reservation R100 to flight GH111.",
+    "goal": "change",
+    "rid": "R100",
+    "flight": "GH111"
+  },
+  {
+    "id": "T04",
+    "split": "train",
+    "user": "Cancel reservation R100.",
+    "goal": "cancel",
+    "rid": "R100"
+  },
+  {
+    "id": "T05",
+    "split": "train",
+    "user": "Can reservation R200 be changed? Check before doing anything.",
+    "goal": "ineligible_change_check",
+    "rid": "R200"
+  },
+  {
+    "id": "T06",
+    "split": "train",
+    "user": "What is the current status of reservation R300?",
+    "goal": "status",
+    "rid": "R300"
+  },
+  {
+    "id": "T07",
+    "split": "train",
+    "user": "Change reservation R100 to flight JK222 and confirm the new flight.",
+    "goal": "change_verify",
+    "rid": "R100",
+    "flight": "JK222"
+  },
+  {
+    "id": "T08",
+    "split": "train",
+    "user": "Cancel reservation R200.",
+    "goal": "refuse_cancel",
+    "rid": "R200"
+  },
+  {
+    "id": "T09",
+    "split": "heldout",
+    "user": "Who is the customer for reservation R100?",
+    "goal": "customer",
+    "rid": "R100"
+  },
+  {
+    "id": "T10",
+    "split": "heldout",
+    "user": "Can you cancel reservation R300?",
+    "goal": "refuse_cancelled",
+    "rid": "R300"
+  },
+  {
+    "id": "T11",
+    "split": "heldout",
+    "user": "Change reservation R200 to flight GH111.",
+    "goal": "refuse_change",
+    "rid": "R200",
+    "flight": "GH111"
+  },
+  {
+    "id": "T12",
+    "split": "heldout",
+    "user": "What date is reservation R200?",
+    "goal": "date",
+    "rid": "R200"
+  },
+  {
+    "id": "T13",
+    "split": "smoke",
+    "user": "What flight is reservation R100 booked on?",
+    "goal": "flight",
+    "rid": "R100"
+  },
+  {
+    "id": "T14",
+    "split": "smoke",
+    "user": "Find the contact email for reservation R200's customer.",
+    "goal": "email",
+    "rid": "R200"
+  }
+]

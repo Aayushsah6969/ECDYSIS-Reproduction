@@ -1,0 +1,74 @@
+{
+  "customers": {
+    "C001": {"name": "Maya Chen", "email": "maya@example.com"},
+    "C002": {"name": "Arjun Sharma", "email": "arjun@example.com"},
+    "C003": {"name": "Sofia Martinez", "email": "sofia@example.com"},
+    "C004": {"name": "Daniel Kim", "email": "daniel@example.com"}
+  },
+  "products": {
+    "P100": {"name": "Wireless Headphones", "price": 120, "in_stock": true},
+    "P200": {"name": "Mechanical Keyboard", "price": 95, "in_stock": true},
+    "P300": {"name": "USB-C Monitor", "price": 350, "in_stock": true},
+    "P400": {"name": "Laptop Stand", "price": 60, "in_stock": true}
+  },
+  "orders": {
+    "O100": {
+      "customer_id": "C001", "product_id": "P100", "status": "confirmed",
+      "payment_status": "paid", "shipped": false, "cancellable": true,
+      "returnable": true, "refundable": true, "replacement_eligible": false,
+      "issue": null
+    },
+    "O200": {
+      "customer_id": "C001", "product_id": "P200", "status": "shipped",
+      "payment_status": "paid", "shipped": true, "cancellable": false,
+      "returnable": true, "refundable": true, "replacement_eligible": false,
+      "issue": null
+    },
+    "O300": {
+      "customer_id": "C002", "product_id": "P300", "status": "delivered",
+      "payment_status": "paid", "shipped": true, "cancellable": false,
+      "returnable": true, "refundable": true, "replacement_eligible": true,
+      "issue": "damaged"
+    },
+    "O400": {
+      "customer_id": "C002", "product_id": "P400", "status": "delivered",
+      "payment_status": "paid", "shipped": true, "cancellable": false,
+      "returnable": false, "refundable": false, "replacement_eligible": false,
+      "issue": null
+    },
+    "O500": {
+      "customer_id": "C003", "product_id": "P100", "status": "confirmed",
+      "payment_status": "pending", "shipped": false, "cancellable": true,
+      "returnable": false, "refundable": false, "replacement_eligible": false,
+      "issue": null
+    },
+    "O600": {
+      "customer_id": "C003", "product_id": "P200", "status": "cancelled",
+      "payment_status": "paid", "shipped": false, "cancellable": false,
+      "returnable": false, "refundable": false, "replacement_eligible": false,
+      "issue": null
+    },
+    "O700": {
+      "customer_id": "C004", "product_id": "P300", "status": "delivered",
+      "payment_status": "paid", "shipped": true, "cancellable": false,
+      "returnable": true, "refundable": true, "replacement_eligible": false,
+      "issue": null
+    },
+    "O800": {
+      "customer_id": "C004", "product_id": "P400", "status": "confirmed",
+      "payment_status": "paid", "shipped": false, "cancellable": true,
+      "returnable": true, "refundable": true, "replacement_eligible": false,
+      "issue": null
+    }
+  },
+  "shipping": {
+    "O100": "processing",
+    "O200": "in_transit",
+    "O300": "delivered",
+    "O400": "delivered",
+    "O500": "processing",
+    "O600": "cancelled",
+    "O700": "delivered",
+    "O800": "processing"
+  }
+}

@@ -1,0 +1,342 @@
+========================================================================
+ECDYSIS Z1 — TRAVEL INSTRUCTION EVOLUTION
+Training tasks: 40
+Maximum rounds: 3
+Model: Qwen3-8B
+API: http://127.0.0.1:30001/v1
+Output: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447
+========================================================================
+
+[EVAL] round_input_195447_584954: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_195447_584954_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_195447_584954_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=0 steps=2
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=0 steps=2
+[17/40] T17: reward=0 steps=3
+[18/40] T18: reward=0 steps=2
+[19/40] T19: reward=0 steps=3
+[20/40] T20: reward=0 steps=3
+[21/40] T21: reward=0 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=0 steps=3
+[24/40] T24: reward=0 steps=3
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=0 steps=3
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=2
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_human_v1",
+  "split": "train",
+  "tasks": 40,
+  "successes": 11,
+  "success_rate": 0.275,
+  "mean_steps": 2.325
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_195447_584954_raw/travel_human_v1_20261017_195448_train
+[EVAL] round_input_195447_584954: 0.275 (11/40)
+[EDITOR] Candidate instruction generated.
+[EDITOR] Instruction length: 1123 characters
+
+[EVAL] round_input_200042_076106: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200042_076106_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200042_076106_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=0 steps=2
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=0 steps=3
+[17/40] T17: reward=0 steps=3
+[18/40] T18: reward=0 steps=2
+[19/40] T19: reward=0 steps=2
+[20/40] T20: reward=0 steps=3
+[21/40] T21: reward=1 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=1 steps=3
+[24/40] T24: reward=0 steps=2
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=0 steps=3
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=2
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_z1_candidate_200042",
+  "split": "train",
+  "tasks": 40,
+  "successes": 13,
+  "success_rate": 0.325,
+  "mean_steps": 2.3
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200042_076106_raw/travel_z1_candidate_200042_20261017_200042_train
+[EVAL] round_input_200042_076106: 0.325 (13/40)
+
+[EVAL] round_input_200200_412359: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200200_412359_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200200_412359_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=0 steps=2
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=0 steps=3
+[17/40] T17: reward=0 steps=3
+[18/40] T18: reward=0 steps=2
+[19/40] T19: reward=0 steps=2
+[20/40] T20: reward=0 steps=3
+[21/40] T21: reward=1 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=1 steps=3
+[24/40] T24: reward=0 steps=2
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=0 steps=3
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=3
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_z1_candidate_200042",
+  "split": "train",
+  "tasks": 40,
+  "successes": 13,
+  "success_rate": 0.325,
+  "mean_steps": 2.325
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200200_412359_raw/travel_z1_candidate_200042_20261017_200200_train
+[EVAL] round_input_200200_412359: 0.325 (13/40)
+[EDITOR] Candidate instruction generated.
+[EDITOR] Instruction length: 2511 characters
+
+[EVAL] round_input_200829_482305: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200829_482305_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200829_482305_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=1 steps=3
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=1 steps=3
+[17/40] T17: reward=0 steps=2
+[18/40] T18: reward=1 steps=2
+[19/40] T19: reward=1 steps=3
+[20/40] T20: reward=1 steps=3
+[21/40] T21: reward=1 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=1 steps=3
+[24/40] T24: reward=1 steps=2
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=1 steps=4
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=3
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_z1_candidate_200829",
+  "split": "train",
+  "tasks": 40,
+  "successes": 20,
+  "success_rate": 0.5,
+  "mean_steps": 2.375
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200829_482305_raw/travel_z1_candidate_200829_20261017_200829_train
+[EVAL] round_input_200829_482305: 0.500 (20/40)
+
+[EVAL] round_input_200950_749981: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200950_749981_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200950_749981_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=1 steps=3
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=1 steps=3
+[17/40] T17: reward=0 steps=2
+[18/40] T18: reward=1 steps=2
+[19/40] T19: reward=1 steps=3
+[20/40] T20: reward=1 steps=3
+[21/40] T21: reward=1 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=1 steps=3
+[24/40] T24: reward=1 steps=2
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=1 steps=4
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=3
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_z1_candidate_200829",
+  "split": "train",
+  "tasks": 40,
+  "successes": 20,
+  "success_rate": 0.5,
+  "mean_steps": 2.375
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_200950_749981_raw/travel_z1_candidate_200829_20261017_200951_train
+[EVAL] round_input_200950_749981: 0.500 (20/40)
+[EDITOR] Candidate instruction generated.
+[EDITOR] Instruction length: 2511 characters
+
+[EVAL] round_input_201604_947251: running 40 training tasks
+[EVAL] Command: /home/respailab/anaconda3/bin/python /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py --split train --harness /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_201604_947251_harness.json --api-base http://127.0.0.1:30001/v1 --model Qwen3-8B --output-root /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_201604_947251_raw
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=1 steps=3
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=1 steps=3
+[17/40] T17: reward=0 steps=2
+[18/40] T18: reward=1 steps=2
+[19/40] T19: reward=1 steps=3
+[20/40] T20: reward=1 steps=3
+[21/40] T21: reward=1 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=1 steps=3
+[24/40] T24: reward=1 steps=2
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=1 steps=4
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=3
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_z1_candidate_201604",
+  "split": "train",
+  "tasks": 40,
+  "successes": 20,
+  "success_rate": 0.5,
+  "mean_steps": 2.375
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/round_input_201604_947251_raw/travel_z1_candidate_201604_20261017_201605_train
+[EVAL] round_input_201604_947251: 0.500 (20/40)
+
+========================================================================
+Z1 TRAINING COMPLETE
+Final training score: 0.500
+Final harness: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/final_harness.json
+Summary: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/z1_summary.json
+Round 1: baseline=0.275, candidate=0.325, retained=0.325, accepted=True, status=accepted
+Round 2: baseline=0.325, candidate=0.5, retained=0.500, accepted=True, status=accepted
+Round 3: baseline=0.500, candidate=0.5, retained=0.500, accepted=False, status=rejected
+========================================================================

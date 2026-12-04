@@ -1,0 +1,158 @@
+[
+  {
+    "id": "T41",
+    "split": "test",
+    "category": "booking_lookup",
+    "user_input": "Retrieve the status of booking B400.",
+    "expected": "confirmed",
+    "required_tools": [
+      "get_booking_status"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "confirmed"
+    ]
+  },
+  {
+    "id": "T42",
+    "split": "test",
+    "category": "traveler_lookup",
+    "user_input": "Who is the traveler associated with booking B800?",
+    "expected": "Daniel Kim",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Daniel Kim"
+    ]
+  },
+  {
+    "id": "T43",
+    "split": "test",
+    "category": "flight_search",
+    "user_input": "Search for available flights from BOM to BLR on 2026-11-12 and give the price.",
+    "expected": "F200 at 5400",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F200",
+      "5400"
+    ]
+  },
+  {
+    "id": "T44",
+    "split": "test",
+    "category": "cancellation",
+    "user_input": "Check booking B800 and cancel it only if allowed.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking",
+      "cancel_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T45",
+    "split": "test",
+    "category": "date_change",
+    "user_input": "Change B200 to 2026-11-19 if it is changeable.",
+    "expected": "2026-11-19",
+    "required_tools": [
+      "get_booking",
+      "change_booking_date"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-19"
+    ]
+  },
+  {
+    "id": "T46",
+    "split": "test",
+    "category": "refund",
+    "user_input": "Can B700 receive a refund? If eligible, request it.",
+    "expected": "refund_requested",
+    "required_tools": [
+      "get_booking",
+      "request_refund"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "refund_requested"
+    ]
+  },
+  {
+    "id": "T47",
+    "split": "test",
+    "category": "flight_booking",
+    "user_input": "Book F300 for traveler C004 if available.",
+    "expected": "booking created",
+    "required_tools": [
+      "get_traveler",
+      "get_flight",
+      "book_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "booking",
+      "confirmed",
+      "created"
+    ]
+  },
+  {
+    "id": "T48",
+    "split": "test",
+    "category": "combined",
+    "user_input": "Find which flight is linked to B100 and report its destination.",
+    "expected": "BOM",
+    "required_tools": [
+      "get_booking",
+      "get_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "BOM"
+    ]
+  },
+  {
+    "id": "T49",
+    "split": "test",
+    "category": "combined",
+    "user_input": "Check whether B200 is cancellable; do not cancel if it is not.",
+    "expected": "not cancellable",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "cancel_booking"
+    ],
+    "success_keywords": [
+      "not cancellable",
+      "cannot be cancelled",
+      "ineligible"
+    ]
+  },
+  {
+    "id": "T50",
+    "split": "test",
+    "category": "combined",
+    "user_input": "Who owns B500, and is a refund permitted?",
+    "expected": "Sofia Martinez",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Sofia Martinez",
+      "refund"
+    ]
+  }
+]

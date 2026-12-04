@@ -1,0 +1,8 @@
+{
+  "harness": "travel_z1_candidate_200829",
+  "split": "train",
+  "tasks": 40,
+  "successes": 20,
+  "success_rate": 0.5,
+  "mean_steps": 2.375
+}

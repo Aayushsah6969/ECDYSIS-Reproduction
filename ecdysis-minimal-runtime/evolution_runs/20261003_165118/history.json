@@ -1,0 +1,30 @@
+[
+  {
+    "iteration": 0,
+    "harness": "initial",
+    "score": 0.875,
+    "accepted": true,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_165118/evaluations/initial/20261003_165118_train_initial"
+  },
+  {
+    "iteration": 1,
+    "harness": "evolved_1",
+    "score": 0.875,
+    "accepted": false,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_165118/evaluations/candidate_1/20261003_165138_train_evolved_1"
+  },
+  {
+    "iteration": 2,
+    "harness": "evolved_2",
+    "score": 0.875,
+    "accepted": false,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_165118/evaluations/candidate_2/20261003_165158_train_evolved_2"
+  },
+  {
+    "iteration": 3,
+    "harness": "evolved_3",
+    "score": 0.75,
+    "accepted": false,
+    "evaluation_dir": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-minimal-runtime/evolution_runs/20261003_165118/evaluations/candidate_3/20261003_165219_train_evolved_3"
+  }
+]

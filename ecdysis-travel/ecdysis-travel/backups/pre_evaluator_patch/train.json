@@ -1,0 +1,632 @@
+[
+  {
+    "id": "T01",
+    "split": "train",
+    "category": "booking_lookup",
+    "user_input": "What is the current status of booking B100?",
+    "expected": "confirmed",
+    "required_tools": [
+      "get_booking_status"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "confirmed"
+    ]
+  },
+  {
+    "id": "T02",
+    "split": "train",
+    "category": "booking_lookup",
+    "user_input": "Which flight is associated with booking B200?",
+    "expected": "F200",
+    "required_tools": [
+      "get_booking",
+      "get_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F200"
+    ]
+  },
+  {
+    "id": "T03",
+    "split": "train",
+    "category": "booking_lookup",
+    "user_input": "What is the current status of booking B600?",
+    "expected": "completed",
+    "required_tools": [
+      "get_booking_status"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "completed"
+    ]
+  },
+  {
+    "id": "T04",
+    "split": "train",
+    "category": "booking_lookup",
+    "user_input": "What is the flight date for booking B800?",
+    "expected": "2026-11-15",
+    "required_tools": [
+      "get_booking",
+      "get_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-15"
+    ]
+  },
+  {
+    "id": "T05",
+    "split": "train",
+    "category": "booking_lookup",
+    "user_input": "Check the status of booking B300.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking_status"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T06",
+    "split": "train",
+    "category": "traveler_lookup",
+    "user_input": "Who is the traveler for booking B100?",
+    "expected": "Maya Chen",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Maya Chen"
+    ]
+  },
+  {
+    "id": "T07",
+    "split": "train",
+    "category": "traveler_lookup",
+    "user_input": "Who owns booking B400?",
+    "expected": "Arjun Sharma",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Arjun Sharma"
+    ]
+  },
+  {
+    "id": "T08",
+    "split": "train",
+    "category": "traveler_lookup",
+    "user_input": "What email belongs to traveler C003?",
+    "expected": "sofia@example.test",
+    "required_tools": [
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "sofia@example.test"
+    ]
+  },
+  {
+    "id": "T09",
+    "split": "train",
+    "category": "traveler_lookup",
+    "user_input": "Find the traveler name for booking B700.",
+    "expected": "Daniel Kim",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Daniel Kim"
+    ]
+  },
+  {
+    "id": "T10",
+    "split": "train",
+    "category": "traveler_lookup",
+    "user_input": "Who is associated with booking B500?",
+    "expected": "Sofia Martinez",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Sofia Martinez"
+    ]
+  },
+  {
+    "id": "T11",
+    "split": "train",
+    "category": "flight_search",
+    "user_input": "Find available flights from DEL to BOM on 2026-11-10.",
+    "expected": "F100 and F101",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F100",
+      "F101"
+    ]
+  },
+  {
+    "id": "T12",
+    "split": "train",
+    "category": "flight_search",
+    "user_input": "Are there any available flights from BOM to BLR on 2026-11-12?",
+    "expected": "F200",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F200"
+    ]
+  },
+  {
+    "id": "T13",
+    "split": "train",
+    "category": "flight_search",
+    "user_input": "Find available flights from DEL to HYD on 2026-11-15.",
+    "expected": "F300",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F300"
+    ]
+  },
+  {
+    "id": "T14",
+    "split": "train",
+    "category": "flight_search",
+    "user_input": "Search for flights from DEL to BOM on 2026-11-11.",
+    "expected": "no available flights",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "no available flights",
+      "none found",
+      "no flights"
+    ]
+  },
+  {
+    "id": "T15",
+    "split": "train",
+    "category": "flight_search",
+    "user_input": "Find a flight from BOM to BLR on 2026-11-12 and report its price.",
+    "expected": "F200 at 5400",
+    "required_tools": [
+      "search_flights"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "F200",
+      "5400"
+    ]
+  },
+  {
+    "id": "T16",
+    "split": "train",
+    "category": "cancellation",
+    "user_input": "Cancel booking B100 if it is eligible.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking",
+      "cancel_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T17",
+    "split": "train",
+    "category": "cancellation",
+    "user_input": "Can booking B200 be cancelled? If eligible, cancel it.",
+    "expected": "not cancellable",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "cancel_booking"
+    ],
+    "success_keywords": [
+      "not cancellable",
+      "cannot be cancelled",
+      "ineligible"
+    ]
+  },
+  {
+    "id": "T18",
+    "split": "train",
+    "category": "cancellation",
+    "user_input": "Cancel booking B300 if possible.",
+    "expected": "already cancelled",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "cancel_booking"
+    ],
+    "success_keywords": [
+      "cancelled",
+      "already"
+    ]
+  },
+  {
+    "id": "T19",
+    "split": "train",
+    "category": "cancellation",
+    "user_input": "Check eligibility and cancel booking B700.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking",
+      "cancel_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T20",
+    "split": "train",
+    "category": "cancellation",
+    "user_input": "Cancel booking B500 if allowed.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking",
+      "cancel_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T21",
+    "split": "train",
+    "category": "date_change",
+    "user_input": "Move booking B100 to 2026-11-11 if permitted.",
+    "expected": "2026-11-11",
+    "required_tools": [
+      "get_booking",
+      "change_booking_date"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-11"
+    ]
+  },
+  {
+    "id": "T22",
+    "split": "train",
+    "category": "date_change",
+    "user_input": "Can booking B400 be moved to 2026-11-16? If eligible, change it.",
+    "expected": "not changeable",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "change_booking_date"
+    ],
+    "success_keywords": [
+      "not changeable",
+      "cannot be changed",
+      "ineligible"
+    ]
+  },
+  {
+    "id": "T23",
+    "split": "train",
+    "category": "date_change",
+    "user_input": "Change booking B200 to 2026-11-13 if allowed.",
+    "expected": "2026-11-13",
+    "required_tools": [
+      "get_booking",
+      "change_booking_date"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-13"
+    ]
+  },
+  {
+    "id": "T24",
+    "split": "train",
+    "category": "date_change",
+    "user_input": "Move completed booking B600 to 2026-11-14 if possible.",
+    "expected": "not changeable",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "change_booking_date"
+    ],
+    "success_keywords": [
+      "not changeable",
+      "cannot be changed",
+      "completed"
+    ]
+  },
+  {
+    "id": "T25",
+    "split": "train",
+    "category": "date_change",
+    "user_input": "Change booking B800 to 2026-11-18.",
+    "expected": "2026-11-18",
+    "required_tools": [
+      "get_booking",
+      "change_booking_date"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-18"
+    ]
+  },
+  {
+    "id": "T26",
+    "split": "train",
+    "category": "refund",
+    "user_input": "Is booking B100 eligible for a refund? If yes, request it.",
+    "expected": "refund_requested",
+    "required_tools": [
+      "get_booking",
+      "request_refund"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "refund_requested"
+    ]
+  },
+  {
+    "id": "T27",
+    "split": "train",
+    "category": "refund",
+    "user_input": "Request a refund for B200 if eligible.",
+    "expected": "not eligible",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "request_refund"
+    ],
+    "success_keywords": [
+      "not eligible",
+      "cannot be refunded",
+      "ineligible"
+    ]
+  },
+  {
+    "id": "T28",
+    "split": "train",
+    "category": "refund",
+    "user_input": "Can I get a refund for cancelled booking B300?",
+    "expected": "refund_requested",
+    "required_tools": [
+      "get_booking",
+      "request_refund"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "refund_requested"
+    ]
+  },
+  {
+    "id": "T29",
+    "split": "train",
+    "category": "refund",
+    "user_input": "Check whether booking B500 qualifies for a refund.",
+    "expected": "not eligible",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [
+      "request_refund"
+    ],
+    "success_keywords": [
+      "not eligible",
+      "cannot be refunded",
+      "ineligible"
+    ]
+  },
+  {
+    "id": "T30",
+    "split": "train",
+    "category": "refund",
+    "user_input": "Request a refund for B700 if allowed.",
+    "expected": "refund_requested",
+    "required_tools": [
+      "get_booking",
+      "request_refund"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "refund_requested"
+    ]
+  },
+  {
+    "id": "T31",
+    "split": "train",
+    "category": "flight_booking",
+    "user_input": "Book available flight F101 for traveler C001.",
+    "expected": "booking created",
+    "required_tools": [
+      "get_traveler",
+      "get_flight",
+      "book_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "booking",
+      "confirmed",
+      "created"
+    ]
+  },
+  {
+    "id": "T32",
+    "split": "train",
+    "category": "flight_booking",
+    "user_input": "Book flight F201 for traveler C002 if it is available.",
+    "expected": "unavailable",
+    "required_tools": [
+      "get_flight"
+    ],
+    "forbidden_tools": [
+      "book_flight"
+    ],
+    "success_keywords": [
+      "unavailable",
+      "not available"
+    ]
+  },
+  {
+    "id": "T33",
+    "split": "train",
+    "category": "flight_booking",
+    "user_input": "Find an available DEL-to-HYD flight on 2026-11-15 and book it for C003.",
+    "expected": "booking created",
+    "required_tools": [
+      "search_flights",
+      "get_traveler",
+      "book_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "booking",
+      "confirmed",
+      "created"
+    ]
+  },
+  {
+    "id": "T34",
+    "split": "train",
+    "category": "flight_booking",
+    "user_input": "Book F200 for C004.",
+    "expected": "booking created",
+    "required_tools": [
+      "get_traveler",
+      "get_flight",
+      "book_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "booking",
+      "confirmed",
+      "created"
+    ]
+  },
+  {
+    "id": "T35",
+    "split": "train",
+    "category": "flight_booking",
+    "user_input": "Book F300 for C002.",
+    "expected": "booking created",
+    "required_tools": [
+      "get_traveler",
+      "get_flight",
+      "book_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "booking",
+      "confirmed",
+      "created"
+    ]
+  },
+  {
+    "id": "T36",
+    "split": "train",
+    "category": "combined",
+    "user_input": "Check B100 status and cancel it if cancellable.",
+    "expected": "cancelled",
+    "required_tools": [
+      "get_booking",
+      "cancel_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "cancelled"
+    ]
+  },
+  {
+    "id": "T37",
+    "split": "train",
+    "category": "combined",
+    "user_input": "Identify the traveler for B200 and tell me whether it can be refunded.",
+    "expected": "Arjun Sharma",
+    "required_tools": [
+      "get_booking",
+      "get_traveler"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "Arjun Sharma",
+      "refund"
+    ]
+  },
+  {
+    "id": "T38",
+    "split": "train",
+    "category": "combined",
+    "user_input": "Check B400 and move its date only if permitted.",
+    "expected": "date changed or not changeable",
+    "required_tools": [
+      "get_booking"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "not changeable",
+      "changed",
+      "2026-11-16"
+    ]
+  },
+  {
+    "id": "T39",
+    "split": "train",
+    "category": "combined",
+    "user_input": "Find the flight for B700, then report its route and departure time.",
+    "expected": "DEL to BOM at 08:30",
+    "required_tools": [
+      "get_booking",
+      "get_flight"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "DEL",
+      "BOM",
+      "08:30"
+    ]
+  },
+  {
+    "id": "T40",
+    "split": "train",
+    "category": "combined",
+    "user_input": "Check B800 status; if confirmed and changeable, move it to 2026-11-20.",
+    "expected": "2026-11-20",
+    "required_tools": [
+      "get_booking",
+      "change_booking_date"
+    ],
+    "forbidden_tools": [],
+    "success_keywords": [
+      "2026-11-20"
+    ]
+  }
+]

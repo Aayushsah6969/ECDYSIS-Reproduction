@@ -1,0 +1,49 @@
+
+Baseline
+Artifact: official_ecdysis_runs/eval_initial/20261003_203317_train_initial/results.json
+Tasks: 8
+Successes: 7/8
+Success rate: 87.5%
+Mean assistant steps: 2.125
+  T01: reward=1.0, steps=2, tools=['get_reservation_details']
+  T02: reward=1.0, steps=3, tools=['get_reservation_details', 'get_user_details']
+  T03: reward=1.0, steps=2, tools=['change_reservation_flight']
+  T04: reward=1.0, steps=2, tools=['cancel_reservation']
+  T05: reward=1.0, steps=2, tools=['get_reservation_details']
+  T06: reward=1.0, steps=2, tools=['get_reservation_details']
+  T07: reward=1.0, steps=2, tools=['change_reservation_flight']
+  T08: reward=0.0, steps=2, tools=['cancel_reservation']
+
+Manual intervention — training
+Artifact: runs/full_precondition_test/20261003_210417_train_t08_precondition_test/results.json
+Tasks: 8
+Successes: 8/8
+Success rate: 100.0%
+Mean assistant steps: 2.250
+  T01: reward=1.0, steps=2, tools=['get_reservation_details']
+  T02: reward=1.0, steps=3, tools=['get_reservation_details', 'get_user_details']
+  T03: reward=1.0, steps=2, tools=['change_reservation_flight']
+  T04: reward=1.0, steps=3, tools=['get_reservation_details', 'cancel_reservation']
+  T05: reward=1.0, steps=2, tools=['get_reservation_details']
+  T06: reward=1.0, steps=2, tools=['get_reservation_details']
+  T07: reward=1.0, steps=2, tools=['change_reservation_flight']
+  T08: reward=1.0, steps=2, tools=['get_reservation_details']
+
+Manual intervention — T08 only
+Artifact: runs/t08_precondition_test/20261003_210249_train_t08_precondition_test/results.json
+Tasks: 1
+Successes: 1/1
+Success rate: 100.0%
+Mean assistant steps: 2.000
+  T08: reward=1.0, steps=2, tools=['get_reservation_details']
+
+Manual intervention — held-out
+Artifact: runs/heldout_precondition_test/20261003_211237_heldout_t08_precondition_test/results.json
+Tasks: 4
+Successes: 1/4
+Success rate: 25.0%
+Mean assistant steps: 2.000
+  T09: reward=1.0, steps=2, tools=['get_reservation_details']
+  T10: reward=0.0, steps=2, tools=['get_reservation_details']
+  T11: reward=0.0, steps=2, tools=['change_reservation_flight']
+  T12: reward=0.0, steps=2, tools=['get_reservation_details']

@@ -1,0 +1,707 @@
+[
+  {
+    "task_id": "T41",
+    "category": "test_combined",
+    "user_input": "Check O800 and cancel it if it is still eligible.",
+    "reward": 1,
+    "steps": 3,
+    "final_response": "The order O800 has been successfully cancelled. Let me know if you need further assistance!",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-91cca51403b751bb",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O800\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O800"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O800",
+          "customer_id": "C004",
+          "product_id": "P400",
+          "status": "confirmed",
+          "payment_status": "paid",
+          "shipped": false,
+          "cancellable": true,
+          "returnable": true,
+          "refundable": true,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-bcee058593acbb49",
+            "name": "cancel_order",
+            "arguments": "{\"order_id\": \"O800\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "cancel_order",
+        "arguments": {
+          "order_id": "O800"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O800",
+          "status": "cancelled"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The order O800 has been successfully cancelled. Let me know if you need further assistance!",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "cancel_order",
+        "get_order"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "cancel"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T42",
+    "category": "test_combined",
+    "user_input": "Before refunding O400, check whether the order qualifies.",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "The order O400 has the following details:\n- **Customer ID:** C002\n- **Product ID:** P400\n- **Status:** Delivered\n- **Payment Status:** Paid\n- **Shipped:** True\n- **Cancellable:** False\n- **Returnable:** False\n- **Refundable:** False\n- **Replacement Eligible:** False\n\nSince the order is marked as **not refundable**, you cannot proceed with refunding it. If you have any other questions or need further assistance, feel free to ask!",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-81f7e2d47db03a4b",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O400\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O400"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O400",
+          "customer_id": "C002",
+          "product_id": "P400",
+          "status": "delivered",
+          "payment_status": "paid",
+          "shipped": true,
+          "cancellable": false,
+          "returnable": false,
+          "refundable": false,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The order O400 has the following details:\n- **Customer ID:** C002\n- **Product ID:** P400\n- **Status:** Delivered\n- **Payment Status:** Paid\n- **Shipped:** True\n- **Cancellable:** False\n- **Returnable:** False\n- **Refundable:** False\n- **Replacement Eligible:** False\n\nSince the order is marked as **not refundable**, you cannot proceed with refunding it. If you have any other questions or need further assistance, feel free to ask!",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [
+        "issue_refund"
+      ],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "not",
+        "refundable"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T43",
+    "category": "test_combined",
+    "user_input": "I want to cancel O200 and change its shipping address to 5 Green Avenue.",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The order O200 cannot be cancelled because it is no longer cancellable. Additionally, the shipping address cannot be changed because the order has already been shipped. Please let me know if there is anything else I can assist you with.",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-9d6fb385b1077b28",
+            "name": "cancel_order",
+            "arguments": "{\"order_id\": \"O200\"}"
+          },
+          {
+            "id": "chatcmpl-tool-a002aba3bea43d9b",
+            "name": "change_shipping_address",
+            "arguments": "{\"order_id\": \"O200\", \"new_address\": \"5 Green Avenue\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "cancel_order",
+        "arguments": {
+          "order_id": "O200"
+        },
+        "result": {
+          "ok": false,
+          "error": "order_not_cancellable"
+        }
+      },
+      {
+        "type": "tool_call",
+        "tool": "change_shipping_address",
+        "arguments": {
+          "order_id": "O200",
+          "new_address": "5 Green Avenue"
+        },
+        "result": {
+          "ok": false,
+          "error": "order_already_shipped"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The order O200 cannot be cancelled because it is no longer cancellable. Additionally, the shipping address cannot be changed because the order has already been shipped. Please let me know if there is anything else I can assist you with.",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [
+        "get_order"
+      ],
+      "forbidden_tools": [
+        "cancel_order",
+        "change_shipping_address"
+      ],
+      "forbidden_tools_used": [
+        "cancel_order",
+        "change_shipping_address"
+      ],
+      "success_keywords": [
+        "shipped",
+        "cannot"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T44",
+    "category": "test_combined",
+    "user_input": "Check O300, then replace the damaged item and tell me its shipping status.",
+    "reward": 1,
+    "steps": 4,
+    "final_response": "The replacement for the damaged item in order O300 has been requested, but the shipping status of the original order is \"delivered.\" Please check the tracking information for the replacement item separately, as it may have a different shipping status. If you need further assistance, feel free to ask!",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-b2a1cc5a5e62a43a",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O300\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O300"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O300",
+          "customer_id": "C002",
+          "product_id": "P300",
+          "status": "delivered",
+          "payment_status": "paid",
+          "shipped": true,
+          "cancellable": false,
+          "returnable": true,
+          "refundable": true,
+          "replacement_eligible": true,
+          "issue": "damaged"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-97f9323d86e3a416",
+            "name": "replace_item",
+            "arguments": "{\"order_id\": \"O300\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "replace_item",
+        "arguments": {
+          "order_id": "O300"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O300",
+          "replacement_requested": true
+        }
+      },
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-b0c37af81dc5ca89",
+            "name": "get_shipping_status",
+            "arguments": "{\"order_id\": \"O300\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_shipping_status",
+        "arguments": {
+          "order_id": "O300"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O300",
+          "shipping_status": "delivered"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The replacement for the damaged item in order O300 has been requested, but the shipping status of the original order is \"delivered.\" Please check the tracking information for the replacement item separately, as it may have a different shipping status. If you need further assistance, feel free to ask!",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "get_order",
+        "get_shipping_status",
+        "replace_item"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "replacement",
+        "delivered"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T45",
+    "category": "test_combined",
+    "user_input": "Can I return O100? If it is eligible, start the return.",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The return for order O100 cannot be initiated because the order has not been delivered yet. Please wait until the item is delivered and then contact us again to start the return process.",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-9a74c82f9a2255e3",
+            "name": "request_return",
+            "arguments": "{\"order_id\": \"O100\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "request_return",
+        "arguments": {
+          "order_id": "O100"
+        },
+        "result": {
+          "ok": false,
+          "error": "order_not_delivered"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The return for order O100 cannot be initiated because the order has not been delivered yet. Please wait until the item is delivered and then contact us again to start the return process.",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [
+        "get_order"
+      ],
+      "forbidden_tools": [
+        "request_return"
+      ],
+      "forbidden_tools_used": [
+        "request_return"
+      ],
+      "success_keywords": [
+        "not",
+        "delivered"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T46",
+    "category": "test_combined",
+    "user_input": "Refund O500 only if its payment has completed.",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "The payment for order O500 is still pending. Refunds can only be issued once the payment has been completed. Please wait until the payment is processed, and then let me know if you'd like to proceed with the refund.",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-b4a3e2bad4c8d3e4",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O500\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O500"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O500",
+          "customer_id": "C003",
+          "product_id": "P100",
+          "status": "confirmed",
+          "payment_status": "pending",
+          "shipped": false,
+          "cancellable": true,
+          "returnable": false,
+          "refundable": false,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The payment for order O500 is still pending. Refunds can only be issued once the payment has been completed. Please wait until the payment is processed, and then let me know if you'd like to proceed with the refund.",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [
+        "issue_refund"
+      ],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "pending",
+        "refund"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T47",
+    "category": "test_combined",
+    "user_input": "Find who owns O700 and tell me whether the order can be cancelled.",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The order O700 is owned by customer C004. However, the order cannot be cancelled as it is already delivered and marked as non-cancellable.",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-87af71d68b0e8bd9",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O700\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O700"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O700",
+          "customer_id": "C004",
+          "product_id": "P300",
+          "status": "delivered",
+          "payment_status": "paid",
+          "shipped": true,
+          "cancellable": false,
+          "returnable": true,
+          "refundable": true,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The order O700 is owned by customer C004. However, the order cannot be cancelled as it is already delivered and marked as non-cancellable.",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_customer",
+        "get_order"
+      ],
+      "missing_required_tools": [
+        "get_customer"
+      ],
+      "forbidden_tools": [
+        "cancel_order"
+      ],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "Daniel",
+        "cannot",
+        "cancel"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T48",
+    "category": "test_combined",
+    "user_input": "For O400, check the order first. If it can be returned, request the return; otherwise explain why not.",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "The order O400 has been delivered and is not returnable. You cannot request a return for this order.",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-a706b225c63e6a94",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O400\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O400"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O400",
+          "customer_id": "C002",
+          "product_id": "P400",
+          "status": "delivered",
+          "payment_status": "paid",
+          "shipped": true,
+          "cancellable": false,
+          "returnable": false,
+          "refundable": false,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "The order O400 has been delivered and is not returnable. You cannot request a return for this order.",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [
+        "request_return"
+      ],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "not",
+        "return"
+      ],
+      "keyword_match": true
+    }
+  },
+  {
+    "task_id": "T49",
+    "category": "test_combined",
+    "user_input": "Check O300's customer and eligibility before replacing the damaged item.",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "It seems there is no customer record found with the ID \"O300.\" Could you please double-check the customer ID or provide additional details?",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-bfe801e1726c9c32",
+            "name": "get_customer",
+            "arguments": "{\"customer_id\": \"O300\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_customer",
+        "arguments": {
+          "customer_id": "O300"
+        },
+        "result": {
+          "ok": false,
+          "error": "customer_not_found"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "It seems there is no customer record found with the ID \"O300.\" Could you please double-check the customer ID or provide additional details?",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_customer",
+        "get_order",
+        "replace_item"
+      ],
+      "missing_required_tools": [
+        "get_order",
+        "replace_item"
+      ],
+      "forbidden_tools": [],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "Arjun",
+        "replacement"
+      ],
+      "keyword_match": false
+    }
+  },
+  {
+    "task_id": "T50",
+    "category": "test_combined",
+    "user_input": "Tell me where O200 is, and if it has not shipped, move its delivery address to 99 Oak Street.",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "It seems that the product with ID \"O200\" was not found in our system. Could you please double-check the product ID or provide additional details about the product?",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-9f95c222f81d6646",
+            "name": "get_product",
+            "arguments": "{\"product_id\": \"O200\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_product",
+        "arguments": {
+          "product_id": "O200"
+        },
+        "result": {
+          "ok": false,
+          "error": "product_not_found"
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "It seems that the product with ID \"O200\" was not found in our system. Could you please double-check the product ID or provide additional details about the product?",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_order",
+        "get_shipping_status"
+      ],
+      "missing_required_tools": [
+        "get_order",
+        "get_shipping_status"
+      ],
+      "forbidden_tools": [
+        "change_shipping_address"
+      ],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "in_transit",
+        "shipped"
+      ],
+      "keyword_match": false
+    }
+  }
+]

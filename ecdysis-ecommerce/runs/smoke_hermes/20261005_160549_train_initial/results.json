@@ -1,0 +1,63 @@
+[
+  {
+    "task_id": "T01",
+    "category": "order_lookup",
+    "user_input": "What is the status of my order O100?",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "Your order O100 has the following status:\n\n- **Order Status:** Confirmed\n- **Payment Status:** Paid\n- **Shipped:** No\n- **Cancellable:** Yes\n- **Returnable:** Yes\n- **Refundable:** Yes\n- **Replacement Eligible:** No\n\nIf you need further assistance, feel free to ask!",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "chatcmpl-tool-90281e0f721af8f8",
+            "name": "get_order",
+            "arguments": "{\"order_id\": \"O100\"}"
+          }
+        ]
+      },
+      {
+        "type": "tool_call",
+        "tool": "get_order",
+        "arguments": {
+          "order_id": "O100"
+        },
+        "result": {
+          "ok": true,
+          "order_id": "O100",
+          "customer_id": "C001",
+          "product_id": "P100",
+          "status": "confirmed",
+          "payment_status": "paid",
+          "shipped": false,
+          "cancellable": true,
+          "returnable": true,
+          "refundable": true,
+          "replacement_eligible": false,
+          "issue": null
+        }
+      },
+      {
+        "type": "assistant",
+        "content": "Your order O100 has the following status:\n\n- **Order Status:** Confirmed\n- **Payment Status:** Paid\n- **Shipped:** No\n- **Cancellable:** Yes\n- **Returnable:** Yes\n- **Refundable:** Yes\n- **Replacement Eligible:** No\n\nIf you need further assistance, feel free to ask!",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 1,
+      "success": true,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [],
+      "forbidden_tools": [],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "confirmed"
+      ],
+      "keyword_match": true
+    }
+  }
+]

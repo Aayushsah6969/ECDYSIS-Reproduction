@@ -1,0 +1,49 @@
+{
+  "experiment": "travel_z1_ecdysis_instruction_adaptation",
+  "run_id": "20261017_195447",
+  "model": "Qwen3-8B",
+  "api_base": "http://127.0.0.1:30001/v1",
+  "training_task_count": 40,
+  "final_training_score": 0.5,
+  "final_training_correct": 20,
+  "rounds": [
+    {
+      "round": 1,
+      "baseline_score": 0.275,
+      "candidate_score": 0.325,
+      "retained_score": 0.325,
+      "failure_count": 29,
+      "group_count": 9,
+      "accepted": true,
+      "status": "accepted"
+    },
+    {
+      "round": 2,
+      "baseline_score": 0.325,
+      "candidate_score": 0.5,
+      "retained_score": 0.5,
+      "failure_count": 27,
+      "group_count": 10,
+      "accepted": true,
+      "status": "accepted"
+    },
+    {
+      "round": 3,
+      "baseline_score": 0.5,
+      "candidate_score": 0.5,
+      "retained_score": 0.5,
+      "failure_count": 20,
+      "group_count": 9,
+      "accepted": false,
+      "status": "rejected"
+    }
+  ],
+  "final_harness": "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z1_20261017_195447/final_harness.json",
+  "notes": [
+    "Only the harness instruction is evolved.",
+    "Candidate acceptance requires strict training-score improvement.",
+    "Test tasks are not used during evolution.",
+    "Travel results are adapted to the ECDYSIS result schema.",
+    "This is an instruction-editing adaptation, not executable source editing."
+  ]
+}

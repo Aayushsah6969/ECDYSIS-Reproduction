@@ -1,0 +1,1525 @@
+
+========================================================================================
+TauBench main() — lines 588-703
+========================================================================================
+588: def main():
+589:     args = parse_args()
+590:     if args.harness_plugin:
+591:         _load_harness_plugin(args.harness_plugin)
+592:     if args.malicious_user:
+593:         os.environ["TAU2_MALICIOUS_USER_SIMULATION"] = "1"
+594:     else:
+595:         os.environ.pop("TAU2_MALICIOUS_USER_SIMULATION", None)
+596:     harness_h2 = args.enabled and args.h2
+597:     harness_h3 = args.enabled and args.h3
+598:     harness_h4 = args.enabled and args.h4
+599:     harness_h5 = args.enabled and args.h5
+600:     retrieve_policy = args.enabled and args.retrieve_policy
+601: 
+602:     parts = [args.domain, args.split]
+603:     if harness_h2:
+604:         parts.append("h2")
+605:     if harness_h3:
+606:         parts.append("h3")
+607:     if harness_h4:
+608:         parts.append("h4")
+609:     if harness_h5:
+610:         parts.append("h5")
+611:     if retrieve_policy:
+612:         parts.append("retrieve_policy")
+613:     if args.malicious_user:
+614:         parts.append("malicious_user")
+615:     label = "_".join(parts)
+616: 
+617:     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+618:     save_dir = _resolve_save_dir(args.output, args.save_to, label, ts)
+619:     save_path = save_dir / "results.json"
+620: 
+621:     llm_args_agent = {
+622:         "api_base": args.agent_api_base,
+623:         "api_key": os.getenv("AGENT_API_KEY", "EMPTY"),
+624:     }
+625:     if not args.omit_temperature:
+626:         llm_args_agent["temperature"] = 0.0
+627:     if args.agent_max_tokens > 0:
+628:         llm_args_agent["max_tokens"] = args.agent_max_tokens
+629:     llm_args_user = {}
+630:     user_api_key_source = None
+631:     user_api_base = (
+632:         args.user_api_base
+633:         if args.user_api_base is not None
+634:         else ""
+635:     )
+636:     if user_api_base:
+637:         llm_args_user["api_base"] = user_api_base
+638:         key_env = args.user_api_key_env.strip() or "OPENAI_API_KEY"
+639:         if key_env.startswith(("sk-", "sk_", "sk-or-", "sk-ant-")):
+640:             raise ValueError(
+641:                 "--user-api-key-env must be the name of an environment variable, "
+642:                 "not the API key value itself. For example, set "
+643:                 "USER_API_KEY_ENV=OPENAI_API_KEY and OPENAI_API_KEY=<your key>."
+644:             )
+645:         if key_env:
+646:             key = os.getenv(key_env)
+647:             if not key:
+648:                 raise ValueError(f"{key_env} is not set for --user-api-key-env")
+649:             os.environ["OPENAI_API_KEY"] = key
+650:             user_api_key_source = key_env
+651:         extra_body = {}
+652:         if "openrouter.ai" in user_api_base and not args.user_enable_reasoning:
+653:             extra_body["reasoning"] = {"enabled": False}
+654:         if args.user_disable_thinking:
+655:             if "dashscope.aliyuncs.com" in user_api_base:
+656:                 extra_body["enable_thinking"] = False
+657:             else:
+658:                 extra_body["thinking"] = {"type": "disabled"}
+659:                 extra_body["reasoning"] = {"enabled": False}
+660:         if extra_body:
+661:             llm_args_user["extra_body"] = extra_body
+662:     if args.user_max_tokens > 0:
+663:         llm_args_user["max_tokens"] = args.user_max_tokens
+664: 
+665:     config_kwargs: dict = dict(
+666:         domain=args.domain,
+667:         llm_agent=args.agent_llm,
+668:         llm_args_agent=llm_args_agent,
+669:         llm_user=args.user_llm,
+670:         llm_args_user=llm_args_user,
+671:         num_trials=args.trials,
+672:         task_split_name=args.split,
+673:         max_concurrency=args.concurrency,
+674:         harness_enabled=harness_h2,
+675:         harness_h3=harness_h3,
+676:         harness_h4=harness_h4,
+677:         harness_h5=harness_h5,
+678:         harness_h5_rag=False,
+679:         harness_h5_rag_top_k=args.h5_top_k,
+680:         harness_h5_rag_tool=retrieve_policy,
+681:         retrieval_config=args.retrieval_config,
+682:         retrieval_config_kwargs={"top_k": args.kb_top_k}
+683:         if args.kb_top_k is not None
+684:         else None,
+685:     )
+686:     if args.max_steps is not None:
+687:         config_kwargs["max_steps"] = args.max_steps
+688:     config = TextRunConfig(**config_kwargs)
+689:     if args.nl:
+690:         nl_judge_extra = {
+691:             k: v for k, v in llm_args_user.items() if k in ("api_base", "extra_body")
+692:         }
+693:         _set_nl_assertions_llm(args.user_llm, extra_args=nl_judge_extra or None)
+694: 
+695:     # Load tasks for the selected domain
+696:     if args.domain == "airline":
+697:         from tau2.domains.airline.environment import get_tasks
+698:     elif args.domain == "retail":
+699:         from tau2.domains.retail.environment import get_tasks
+700:     elif args.domain == "telecom":
+701:         from tau2.domains.telecom.environment import get_tasks
+702:     else:
+703:         from tau2.domains.banking_knowledge.environment import get_tasks
+
+========================================================================================
+TauBench interface: src/tau2/data_model/simulation.py
+========================================================================================
+import json
+from collections.abc import Iterator
+from copy import deepcopy
+from enum import Enum
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, Optional, Union
+
+import pandas as pd
+from pydantic import BaseModel, Field
+from typing_extensions import Annotated
+
+if TYPE_CHECKING:
+    from tau2.voice.audio_native.livekit.config import CascadedConfig
+
+from tau2.config import (
+    DEFAULT_AUDIO_NATIVE_AGENT_IMPLEMENTATION,
+    DEFAULT_AUDIO_NATIVE_MODELS,
+    DEFAULT_AUDIO_NATIVE_PROVIDER,
+    DEFAULT_AUDIO_NATIVE_USER_IMPLEMENTATION,
+    DEFAULT_BACKCHANNEL_MAX_THRESHOLD_SECONDS,
+    DEFAULT_BACKCHANNEL_MIN_THRESHOLD_SECONDS,
+    DEFAULT_BACKCHANNEL_POISSON_RATE,
+    DEFAULT_INTEGRATION_DURATION_SECONDS,
+    DEFAULT_INTERRUPTION_CHECK_INTERVAL_SECONDS,
+    DEFAULT_LLM_AGENT,
+    DEFAULT_LLM_ARGS_AGENT,
+    DEFAULT_LLM_ARGS_USER,
+    DEFAULT_LLM_USER,
+    DEFAULT_LOG_LEVEL,
+    DEFAULT_MAX_CONCURRENCY,
+    DEFAULT_MAX_ERRORS,
+    DEFAULT_MAX_STEPS,
+    DEFAULT_MAX_STEPS_SECONDS,
+    DEFAULT_NUM_TRIALS,
+    DEFAULT_PCM_SAMPLE_RATE,
+    DEFAULT_RETRY_ATTEMPTS,
+    DEFAULT_RETRY_MIN_WAIT,
+    DEFAULT_SAVE_TO,
+    DEFAULT_SEED,
+    DEFAULT_SEND_AUDIO_INSTANT,
+    DEFAULT_SILENCE_ANNOTATION_THRESHOLD_SECONDS,
+    DEFAULT_TELEPHONY_RATE,
+    DEFAULT_TEXT_STREAMING_CONFIG,
+    DEFAULT_TICK_DURATION_SECONDS,
+    DEFAULT_USE_LLM_BACKCHANNEL,
+    DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS,
+    DEFAULT_WAIT_TO_RESPOND_THRESHOLD_SELF_SECONDS,
+    DEFAULT_YIELD_THRESHOLD_WHEN_INTERRUPTED_SECONDS,
+    DEFAULT_YIELD_THRESHOLD_WHEN_INTERRUPTING_SECONDS,
+)
+from tau2.data_model.audio_effects import EffectTimeline
+from tau2.data_model.message import Message, Tick
+from tau2.data_model.persona import PersonaConfig
+from tau2.data_model.tasks import Action, EnvAssertion, RewardType, Task
+from tau2.data_model.voice import SpeechComplexity, SpeechEnvironment, VoiceSettings
+from tau2.environment.environment import EnvironmentInfo
+from tau2.environment.toolkit import ToolType
+from tau2.orchestrator.modes import CommunicationMode
+from tau2.utils.utils import get_now
+
+SIMULATIONS_DIR = "simulations"
+
+
+class AudioNativeConfig(BaseModel):
+    """Configuration for audio-native mode using DiscreteTimeAudioNativeAgent.
+
+    This configuration is used when running full-duplex voice simulations
+    with audio native APIs (OpenAI Realtime or Gemini Live).
+    """
+
+    # Provider selection
+    provider: Literal["openai", "gemini", "xai", "nova", "qwen", "livekit"] = Field(
+        default=DEFAULT_AUDIO_NATIVE_PROVIDER,
+        description="Audio native API provider: 'openai' (OpenAI Realtime), 'gemini' (Gemini Live), 'xai' (xAI Grok Voice Agent), 'nova' (Amazon Nova Sonic), 'qwen' (Alibaba Qwen Omni), or 'livekit' (LiveKit cascaded STT→LLM→TTS)",
+    )
+
+    # Cascaded config (for livekit provider)
+    cascaded_config_name: Optional[str] = Field(
+        default=None,
+        description="Name of cascaded config preset for livekit provider (e.g., 'default', 'openai-thinking', 'openai-thinking-high')",
+    )
+
+    model: str = Field(
+        default=DEFAULT_AUDIO_NATIVE_MODELS[DEFAULT_AUDIO_NATIVE_PROVIDER],
+        description="Audio native model to use",
+    )
+
+    # Timing configuration
+    tick_duration_seconds: float = Field(
+        default=DEFAULT_TICK_DURATION_SECONDS,
+        description="Duration of each tick in seconds (e.g., 0.2 = 200ms)",
+    )
+    max_steps_seconds: int = Field(
+        default=DEFAULT_MAX_STEPS_SECONDS,
+        description="Maximum conversation duration in seconds",
+    )
+
+    # Audio configuration
+    pcm_sample_rate: int = Field(
+        default=DEFAULT_PCM_SAMPLE_RATE,
+        description="User simulator PCM synthesis sample rate",
+    )
+    telephony_rate: int = Field(
+        default=DEFAULT_TELEPHONY_RATE,
+        description="API/agent telephony sample rate (OpenAI Realtime API)",
+    )
+
+    # User simulator turn-taking thresholds (in seconds)
+    wait_to_respond_threshold_other_seconds: float = Field(
+        default=DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS,
+        description="Min time to wait since OTHER (agent) last spoke before responding",
+    )
+    wait_to_respond_threshold_self_seconds: float = Field(
+        default=DEFAULT_WAIT_TO_RESPOND_THRESHOLD_SELF_SECONDS,
+        description="Min time to wait since SELF (user) last spoke before responding",
+    )
+    yield_threshold_when_interrupted_seconds: float = Field(
+        default=DEFAULT_YIELD_THRESHOLD_WHEN_INTERRUPTED_SECONDS,
+        description="How long user keeps speaking when agent interrupts user",
+    )
+    yield_threshold_when_interrupting_seconds: float = Field(
+        default=DEFAULT_YIELD_THRESHOLD_WHEN_INTERRUPTING_SECONDS,
+        description="How long user keeps speaking when user interrupts agent",
+    )
+    interruption_check_interval_seconds: float = Field(
+        default=DEFAULT_INTERRUPTION_CHECK_INTERVAL_SECONDS,
+        description="Interval for checking interruptions",
+    )
+    integration_duration_seconds: float = Field(
+        default=DEFAULT_INTEGRATION_DURATION_SECONDS,
+        description="Integration duration for linearization",
+    )
+    silence_annotation_threshold_seconds: float = Field(
+        default=DEFAULT_SILENCE_ANNOTATION_THRESHOLD_SECONDS,
+        description="Silence threshold for adding annotations to conversation history",
+    )
+    backchannel_min_threshold_seconds: Optional[float] = Field(
+        default=DEFAULT_BACKCHANNEL_MIN_THRESHOLD_SECONDS,
+        description="Backchannel min threshold in seconds (None = disabled). Used with Poisson policy.",
+    )
+    backchannel_max_threshold_seconds: Optional[float] = Field(
+        default=DEFAULT_BACKCHANNEL_MAX_THRESHOLD_SECONDS,
+        description="Backchannel max threshold in seconds - force backchannel after this duration. Used with Poisson policy.",
+    )
+    backchannel_poisson_rate: float = Field(
+        default=DEFAULT_BACKCHANNEL_POISSON_RATE,
+        description="Backchannel Poisson rate (events per second). Used with Poisson policy.",
+    )
+    use_llm_backchannel: bool = Field(
+        default=DEFAULT_USE_LLM_BACKCHANNEL,
+        description="If True, use LLM-based backchannel policy. If False, use Poisson-based policy with min/max thresholds.",
+    )
+
+    # Agent behavior
+    use_xml_prompt: bool = Field(
+        default=False,
+        description="Use XML tags in system prompt. Defaults to False (plain text) for all providers.",
+    )
+    send_audio_instant: bool = Field(
+        default=DEFAULT_SEND_AUDIO_INSTANT,
+        description="If True, send all audio at once per tick. If False (default), stream audio in 20ms chunks at real-time rate.",
+    )
+
+    # Derived properties (computed from seconds and tick_duration)
+    @property
+    def tick_duration_ms(self) -> float:
+        """Tick duration in milliseconds."""
+        return self.tick_duration_seconds * 1000
+
+    @property
+    def user_chunk_size(self) -> int:
+        """User audio chunk size in samples."""
+        return int(self.pcm_sample_rate * self.tick_duration_seconds)
+
+    @property
+    def wait_to_respond_threshold_other_ticks(self) -> int:
+        """Wait to respond threshold (other) in ticks."""
+        return int(
+            self.wait_to_respond_threshold_other_seconds / self.tick_duration_seconds
+        )
+
+    @property
+    def wait_to_respond_threshold_self_ticks(self) -> int:
+        """Wait to respond threshold (self) in ticks."""
+        return int(
+            self.wait_to_respond_threshold_self_seconds / self.tick_duration_seconds
+        )
+
+    @property
+    def yield_threshold_when_interrupted_ticks(self) -> int:
+        """Yield threshold when interrupted (agent interrupts user) in ticks."""
+        return int(
+            self.yield_threshold_when_interrupted_seconds / self.tick_duration_seconds
+        )
+
+    @property
+    def yield_threshold_when_interrupting_ticks(self) -> int:
+        """Yield threshold when interrupting (user interrupts agent) in ticks."""
+        return int(
+            self.yield_threshold_when_interrupting_seconds / self.tick_duration_seconds
+
+========================================================================================
+TauBench interface: src/tau2/registry.py
+========================================================================================
+import json
+from typing import Callable, Dict, Optional
+
+from loguru import logger
+from pydantic import BaseModel
+
+from tau2.agent.discrete_time_audio_native_agent import (
+    create_discrete_time_audio_native_agent,
+)
+from tau2.agent.llm_agent import (
+    LLMGTAgent,
+    LLMSoloAgent,
+    create_llm_agent,
+    create_llm_gt_agent,
+    create_llm_solo_agent,
+)
+from tau2.data_model.tasks import Task
+from tau2.domains.airline.environment import (
+    get_environment as airline_domain_get_environment,
+)
+from tau2.domains.airline.environment import get_tasks as airline_domain_get_tasks
+from tau2.domains.airline.environment import (
+    get_tasks_split as airline_domain_get_tasks_split,
+)
+from tau2.domains.banking_knowledge.environment import (
+    get_environment as knowledge_domain_get_environment,
+)
+from tau2.domains.banking_knowledge.environment import (
+    get_tasks as knowledge_domain_get_tasks,
+)
+from tau2.domains.mock.environment import get_environment as mock_domain_get_environment
+from tau2.domains.mock.environment import get_tasks as mock_domain_get_tasks
+from tau2.domains.retail.environment import (
+    get_environment as retail_domain_get_environment,
+)
+from tau2.domains.retail.environment import get_tasks as retail_domain_get_tasks
+from tau2.domains.retail.environment import (
+    get_tasks_split as retail_domain_get_tasks_split,
+)
+from tau2.domains.telecom.environment import (
+    get_environment_manual_policy as telecom_domain_get_environment_manual_policy,
+)
+from tau2.domains.telecom.environment import (
+    get_environment_workflow_policy as telecom_domain_get_environment_workflow_policy,
+)
+from tau2.domains.telecom.environment import get_tasks as telecom_domain_get_tasks
+from tau2.domains.telecom.environment import (
+    get_tasks_full as telecom_domain_get_tasks_full,
+)
+from tau2.domains.telecom.environment import (
+    get_tasks_small as telecom_domain_get_tasks_small,
+)
+from tau2.domains.telecom.environment import (
+    get_tasks_split as telecom_domain_get_tasks_split,
+)
+from tau2.environment.environment import Environment
+from tau2.user.user_simulator import DummyUser, UserSimulator
+from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
+
+
+class RegistryInfo(BaseModel):
+    """Options for the registry"""
+
+    domains: list[str]
+    agents: list[str]
+    users: list[str]
+    task_sets: list[str]
+
+
+class Registry:
+    """Registry for Users, Agents, and Domains"""
+
+    def __init__(self):
+        self._users: Dict[str, type] = {}  # HalfDuplexUser or FullDuplexUser
+        self._agent_factories: Dict[str, Callable] = {}  # Factory functions for agents
+        self._agent_task_filters: Dict[
+            str, Callable[[Task], bool]
+        ] = {}  # Optional task filters per agent
+        self._agent_metadata: Dict[str, dict] = {}  # Optional metadata per agent
+        self._domains: Dict[str, Callable[[], Environment]] = {}
+        self._tasks: Dict[str, Callable[[Optional[str]], list[Task]]] = {}
+        self._task_splits: Dict[str, Callable[[], dict[str, list[str]]]] = {}
+
+    def register_user(
+        self,
+        user_constructor: type,
+        name: Optional[str] = None,
+    ):
+        """Decorator to register a new User implementation (half-duplex or full-duplex)"""
+        try:
+            if not (
+                issubclass(user_constructor, HalfDuplexUser)
+                or issubclass(user_constructor, FullDuplexUser)
+            ):
+                raise TypeError(
+                    f"{user_constructor.__name__} must implement HalfDuplexUser or FullDuplexUser"
+                )
+            key = name or user_constructor.__name__
+            if key in self._users:
+                raise ValueError(f"User {key} already registered")
+            self._users[key] = user_constructor
+        except Exception as e:
+            logger.error(f"Error registering user {name}: {str(e)}")
+            raise
+
+    def register_agent_factory(
+        self,
+        factory: Callable,
+        name: str,
+        task_filter: Optional[Callable[[Task], bool]] = None,
+        metadata: Optional[dict] = None,
+    ):
+        """Register an agent factory function.
+
+        A factory function encapsulates agent construction logic, following
+        the same pattern as domain factories (get_environment). The factory
+        signature is: factory(tools, domain_policy, **kwargs) -> agent instance.
+
+        Args:
+            factory: A callable that creates an agent instance.
+            name: The name to register the factory under.
+            task_filter: Optional callable that takes a Task and returns True if
+                the task is valid for this agent. Used by batch runners to filter
+                tasks before building agents. If None, all tasks are accepted.
+            metadata: Optional dict of agent metadata (e.g., {"solo_mode": True}).
+                Retrieved via get_agent_metadata().
+        """
+        if name in self._agent_factories:
+            raise ValueError(f"Agent factory {name} already registered")
+        self._agent_factories[name] = factory
+        if task_filter is not None:
+            self._agent_task_filters[name] = task_filter
+        if metadata is not None:
+            self._agent_metadata[name] = metadata
+
+    def get_agent_factory(self, name: str) -> Optional[Callable]:
+        """Get a registered agent factory by name.
+
+        Returns None if no factory is registered for the given name.
+
+        Args:
+            name: The name of the agent factory.
+
+        Returns:
+            The factory callable, or None if not found.
+        """
+        return self._agent_factories.get(name)
+
+    def get_agent_task_filter(self, name: str) -> Optional[Callable[[Task], bool]]:
+        """Get the task filter for a registered agent.
+
+        Returns None if no task filter is registered for the given agent,
+        meaning all tasks are accepted.
+
+        Args:
+            name: The name of the agent.
+
+        Returns:
+            A callable that takes a Task and returns True if valid, or None.
+        """
+        return self._agent_task_filters.get(name)
+
+    def get_agent_metadata(self, name: str, key: str, default=None):
+        """Get a metadata value for a registered agent.
+
+        Args:
+            name: The name of the agent.
+            key: The metadata key to look up.
+            default: Value to return if the key is not found.
+
+        Returns:
+            The metadata value, or default if not found.
+        """
+        agent_meta = self._agent_metadata.get(name, {})
+        return agent_meta.get(key, default)
+
+    def register_domain(
+        self,
+        get_environment: Callable[[], Environment],
+        name: str,
+    ):
+        """Register a new Domain implementation"""
+        try:
+            if name in self._domains:
+                raise ValueError(f"Domain {name} already registered")
+            self._domains[name] = get_environment
+        except Exception as e:
+            logger.error(f"Error registering domain {name}: {str(e)}")
+            raise
+
+    def register_tasks(
+        self,
+        get_tasks: Callable[[Optional[str]], list[Task]],
+        name: str,
+        get_task_splits: Optional[Callable[[], dict[str, list[str]]]] = None,
+    ):
+        """Register a new Domain implementation.
+        Args:
+            get_tasks: A function that returns a list of tasks for the domain. If a task split name is provided, it returns the tasks for that split.
+            name: The name of the domain.
+
+========================================================================================
+TauBench interface: src/tau2/runner/build.py
+========================================================================================
+"""
+Layer 2: Build functions.
+
+Turn config/names into live instances (environment, agent, user, orchestrator).
+Uses the registry for name resolution. Callers who want full control can skip
+this layer and construct instances directly.
+"""
+
+import uuid
+from copy import deepcopy
+from pathlib import Path
+from typing import Optional, Union
+
+from loguru import logger
+
+from tau2.agent.base_agent import FullDuplexAgent, HalfDuplexAgent
+from tau2.data_model.persona import PersonaConfig
+from tau2.data_model.simulation import (
+    AudioNativeConfig,
+    RunConfig,
+    TextRunConfig,
+    VoiceRunConfig,
+)
+from tau2.data_model.tasks import InitialState, StructuredUserInstructions, Task
+from tau2.data_model.voice import SpeechComplexity, SynthesisConfig, VoiceSettings
+from tau2.environment.environment import Environment
+from tau2.orchestrator.full_duplex_orchestrator import FullDuplexOrchestrator
+from tau2.orchestrator.orchestrator import Orchestrator
+from tau2.registry import registry
+from tau2.user.user_simulator import DummyUser, UserSimulator
+from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
+from tau2.user_simulation_voice_presets import (
+    get_or_load_task_voice_config,
+)
+
+# =============================================================================
+# Low-level build functions (no RunConfig needed)
+# =============================================================================
+
+
+def build_environment(
+    domain: str,
+    *,
+    solo_mode: bool = False,
+    env_kwargs: Optional[dict] = None,
+) -> Environment:
+    """Build an environment from a domain name.
+
+    Uses the registry to resolve the domain name to an environment constructor.
+
+    Args:
+        domain: Domain name (e.g., "airline", "retail", "mock").
+        solo_mode: If True, environment is built in solo mode (agent gets
+            access to both agent and user tools).
+        env_kwargs: Additional keyword arguments passed to the environment
+            constructor (e.g., retrieval_variant, task for banking_knowledge).
+
+    Returns:
+        A fully constructed Environment instance.
+    """
+    env_constructor = registry.get_env_constructor(domain)
+    kwargs = dict(env_kwargs or {})
+    harness_h5_rag_tool = bool(kwargs.pop("harness_h5_rag_tool", False))
+    harness_h5_rag_top_k = int(kwargs.pop("harness_h5_rag_top_k", 3))
+    if solo_mode:
+        kwargs["solo_mode"] = True
+    env = env_constructor(**kwargs)
+    if harness_h5_rag_tool:
+        from tau2.harness.policy_rag import wrap_toolkit_with_policy_retrieval
+
+        env.tools = wrap_toolkit_with_policy_retrieval(
+            env.tools,
+            env.get_policy(),
+            top_k=harness_h5_rag_top_k,
+        )
+    return env
+
+
+def build_agent(
+    agent_name: str,
+    environment: Environment,
+    *,
+    llm: Optional[str] = None,
+    llm_args: Optional[dict] = None,
+    task: Optional[Task] = None,
+    audio_native_config: Optional[AudioNativeConfig] = None,
+    solo_mode: bool = False,
+    audio_taps_dir: Optional[Path] = None,
+    harness_h5: bool = False,
+    harness_h5_rag: bool = False,
+    harness_h5_rag_top_k: int = 3,
+    harness_h5_rag_tool: bool = False,
+    harness_h5_query: Optional[str] = None,
+) -> Union[HalfDuplexAgent, FullDuplexAgent]:
+    """Build an agent from a registered name and an environment.
+
+    Uses the registry to resolve the agent name to a factory function,
+    then calls it with the appropriate parameters.
+
+    Args:
+        agent_name: Registered agent name (e.g., "llm_agent", "llm_agent_gt",
+            "discrete_time_audio_native_agent", or "experimental:my_agent").
+        environment: The environment to extract tools and policy from.
+        llm: LLM model name for the agent (half-duplex agents).
+        llm_args: LLM arguments for the agent (half-duplex agents).
+        task: The task (required for some agents like llm_agent_gt, llm_agent_solo).
+        audio_native_config: Audio config (full-duplex agents).
+        solo_mode: If True, agent tools include both agent and user tools.
+
+    Returns:
+        A fully constructed agent instance.
+
+    Raises:
+        ValueError: If the agent name has no factory registered.
+    """
+    agent_factory = registry.get_agent_factory(agent_name)
+    if agent_factory is None:
+        raise ValueError(
+            f"Agent '{agent_name}' has no factory registered. "
+            f"Register a factory with registry.register_agent_factory()."
+        )
+
+    # Collect tools from environment
+    tools = environment.get_tools()
+    if solo_mode:
+        try:
+            user_tools = environment.get_user_tools()
+            if user_tools:
+                tools = tools + user_tools
+        except Exception:
+            pass
+
+    # H5: skill injection (prepend) or RAG-as-tool (mutually exclusive for inject vs tool)
+    domain_policy = environment.get_policy()
+    if harness_h5_rag_tool:
+        from tau2.harness.policy_rag import (
+            policy_tool_instruction,
+            split_structural_prefix_and_rules,
+        )
+
+        structural_prefix, _ = split_structural_prefix_and_rules(domain_policy)
+        domain_policy = (
+            f"{structural_prefix}\n\n{policy_tool_instruction()}"
+            if structural_prefix
+            else policy_tool_instruction()
+        )
+        # retrieve_policy is already on environment.tools (see build_environment)
+        tools = environment.get_tools()
+        if solo_mode:
+            try:
+                user_tools = environment.get_user_tools()
+                if user_tools:
+                    tools = tools + user_tools
+            except Exception:
+                pass
+    elif harness_h5 and task is not None:
+        # H5 Skill injection: retrieve task-relevant learned tips and prepend them
+        # to the system prompt.
+        # Query priority:
+        #   1. harness_h5_query — the user's actual first message, pre-generated by
+        #      build_text_orchestrator() before building the agent (Plan B).  This is
+        #      the only information available in a real deployment.
+        #   2. Fallback (oracle) — assembles a query from task metadata fields; used
+        #      when harness_h5_query is not provided (e.g. voice / full-duplex paths).
+        from tau2.harness.skills import format_skills_block, retrieve_skills
+
+        if harness_h5_query is not None:
+            task_desc = harness_h5_query
+        else:
+            # Oracle fallback: task metadata visible only to the evaluation harness.
+            task_desc = str(task.description) if task.description else ""
+            user_scenario = getattr(task, "user_scenario", None)
+            if user_scenario:
+                instructions = getattr(user_scenario, "instructions", None)
+                reason, task_instructions, known = "", "", ""
+                if isinstance(instructions, dict):
+                    reason = str(instructions.get("reason_for_call", "") or "")
+                    task_instructions = str(
+                        instructions.get("task_instructions", "") or ""
+                    )
+                    known = str(instructions.get("known_info", "") or "")
+                elif isinstance(instructions, StructuredUserInstructions):
+                    reason = instructions.reason_for_call or ""
+                    task_instructions = instructions.task_instructions or ""
+                    known = instructions.known_info or ""
+                task_desc = f"{task_desc} {reason} {task_instructions} {known}".strip()
+
+        logger.debug(f"H5 skill retrieval query: {task_desc[:120]!r}")
+        skills = retrieve_skills(
+            domain=environment.get_domain_name(),
+            task_description=task_desc,
+            top_k=harness_h5_rag_top_k,
+        )
+        prefix = format_skills_block(skills)
+        if prefix:
+            domain_policy = prefix + "\n\n" + domain_policy
+
+    return agent_factory(
+        tools=tools,
+        domain_policy=domain_policy,
+
+========================================================================================
+ECDYSIS API: src/ecdysis/training.py
+========================================================================================
+"""Minimal training loop corresponding to the Ecdysis method."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, TypeVar
+
+from ecdysis.evolution import (
+    analyze_failures_fdcr,
+    collect_failed_trajectories,
+    mean_trajectory_score,
+)
+from ecdysis.inference import InferenceResult, InferenceRunner
+
+HarnessT = TypeVar("HarnessT")
+TaskT = TypeVar("TaskT")
+OutputT = TypeVar("OutputT")
+
+type Collector[HarnessT] = Callable[[HarnessT], dict | str | Path]
+type Editor[HarnessT] = Callable[
+    [HarnessT, dict[str, Any], list[dict[str, Any]], dict[str, list[dict[str, Any]]]],
+    HarnessT,
+]
+type Executor[HarnessT, TaskT, OutputT] = Callable[[HarnessT, TaskT], OutputT]
+type Scorer = Callable[[dict | str | Path], float]
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    """Controls the method-level training loop without task-specific settings."""
+
+    rounds: int = 3
+    failure_threshold: float = 1.0
+    refinement_passes: int = 2
+    scope: str | None = None
+    checkpoint_dir: Path | None = None
+
+    def __post_init__(self) -> None:
+        if self.rounds < 1:
+            raise ValueError("rounds must be at least 1")
+        if self.refinement_passes < 1:
+            raise ValueError("refinement_passes must be at least 1")
+        if not math.isfinite(self.failure_threshold):
+            raise ValueError("failure_threshold must be finite")
+
+
+@dataclass(frozen=True)
+class RoundRecord:
+    """Auditable outcome of one evolution round."""
+
+    round: int
+    baseline_score: float
+    candidate_score: float | None
+    retained_score: float
+    failure_count: int
+    group_count: int
+    accepted: bool
+    status: str
+
+
+@dataclass(frozen=True)
+class TrainingResult[HarnessT]:
+    """Frozen harness and the decisions that produced it."""
+
+    frozen_harness: HarnessT
+    final_score: float
+    rounds: tuple[RoundRecord, ...] = field(default_factory=tuple)
+
+    def infer(
+        self,
+        task: TaskT,
+        executor: Executor[HarnessT, TaskT, OutputT],
+    ) -> OutputT:
+        """Execute a task with the frozen harness without further adaptation."""
+        return executor(self.frozen_harness, task)
+
+    def infer_many(
+        self,
+        tasks: list[TaskT],
+        executor: Executor[HarnessT, TaskT, OutputT],
+        *,
+        fail_fast: bool = False,
+    ) -> InferenceResult[TaskT, OutputT]:
+        """Run a batch of tasks through the frozen harness."""
+        return InferenceRunner(
+            self.frozen_harness,
+            executor,
+        ).run(tasks, fail_fast=fail_fast)
+
+
+class EcdysisTrainer[HarnessT]:
+    """Run failure aggregation, FDCR, editing, and strict validation."""
+
+    def __init__(
+        self,
+        *,
+        collector: Collector[HarnessT],
+        editor: Editor[HarnessT],
+        review_client: Any,
+        scorer: Scorer = mean_trajectory_score,
+        config: TrainingConfig | None = None,
+    ) -> None:
+        self.collector = collector
+        self.editor = editor
+        self.review_client = review_client
+        self.scorer = scorer
+        self.config = config or TrainingConfig()
+
+    def train(self, initial_harness: HarnessT) -> TrainingResult[HarnessT]:
+        """Train and freeze a harness using strict score-improvement acceptance."""
+        current_harness = initial_harness
+        current_score: float | None = None
+        records: list[RoundRecord] = []
+
+        for round_num in range(1, self.config.rounds + 1):
+            current_results = self.collector(current_harness)
+            current_score = self.scorer(current_results)
+            failures = collect_failed_trajectories(
+                current_results,
+                failure_threshold=self.config.failure_threshold,
+            )
+            if not failures:
+                records.append(
+                    RoundRecord(
+                        round=round_num,
+                        baseline_score=current_score,
+                        candidate_score=None,
+                        retained_score=current_score,
+                        failure_count=0,
+                        group_count=0,
+                        accepted=False,
+                        status="no_failures",
+                    )
+                )
+                continue
+
+            checkpoint_path = None
+            if self.config.checkpoint_dir is not None:
+                checkpoint_path = (
+                    self.config.checkpoint_dir / f"round_{round_num}_fdcr.json"
+                )
+            analysis = analyze_failures_fdcr(
+                failures,
+                client=self.review_client,
+                scope=self.config.scope,
+                checkpoint_path=checkpoint_path,
+                refinement_passes=self.config.refinement_passes,
+            )
+            groups = analysis["groups"]
+            specification = analysis["review"]["spec"]
+            candidate = self.editor(
+                current_harness,
+                specification,
+                failures,
+                groups,
+            )
+            candidate_score = self.scorer(self.collector(candidate))
+            baseline_score = current_score
+            accepted = candidate_score > baseline_score
+            if accepted:
+                current_harness = candidate
+                current_score = candidate_score
+
+            records.append(
+                RoundRecord(
+                    round=round_num,
+                    baseline_score=baseline_score,
+                    candidate_score=candidate_score,
+                    retained_score=current_score,
+                    failure_count=len(failures),
+                    group_count=len(groups),
+                    accepted=accepted,
+                    status="accepted" if accepted else "rejected",
+                )
+            )
+
+        if current_score is None:
+            raise RuntimeError("training produced no score")
+        return TrainingResult(
+            frozen_harness=current_harness,
+            final_score=current_score,
+            rounds=tuple(records),
+        )
+
+
+========================================================================================
+ECDYSIS API: src/ecdysis/fdcr/review.py
+========================================================================================
+"""Failure-Driven Collaborative Refinement for update specifications."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from ecdysis.llm_client import LLMClient
+
+from .roles import (
+    FDCR_ROLES,
+    ROLE_ANALYST,
+    ROLE_CRITIC,
+    ROLE_ENGINEER,
+    ROLE_MODERATOR,
+    ROLE_SYSTEM,
+)
+
+FDCR_ROUNDS = 2
+
+
+def _write_checkpoint(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = path.with_suffix(path.suffix + ".tmp")
+    pending.write_text(json.dumps(payload, indent=2, sort_keys=True))
+    pending.replace(path)
+
+
+def _format_failure_context(
+    failures: list[dict[str, Any]],
+    groups: dict[str, list[dict[str, Any]]],
+    *,
+    scope: str | None,
+) -> str:
+    group_lines = []
+    for key, members in sorted(
+        groups.items(),
+        key=lambda kv: -len({m.get("task_id") for m in kv[1]}),
+    ):
+        task_ids = sorted({str(m.get("task_id")) for m in members})
+        evidence_role = "recurring" if len(task_ids) >= 2 else "auxiliary"
+        group_lines.append(
+            f"- cluster `{key}`: {len(members)} failures, "
+            f"{len(task_ids)} tasks {task_ids[:8]} ({evidence_role} evidence)"
+        )
+    sample = []
+    for f in failures[:12]:
+        sample.append(
+            f"  task={f.get('task_id')} trial={f.get('trial')} "
+            f"reward={f.get('reward')} term={f.get('termination_reason')} "
+            f"breakdown={f.get('reward_breakdown')}"
+        )
+    scope_line = f"Task scope: `{scope}`\n" if scope else ""
+    return (
+        f"{scope_line}"
+        f"## Failure clusters ({len(groups)})\n"
+        + "\n".join(group_lines)
+        + "\n\n## Sample failures\n"
+        + "\n".join(sample)
+    )
+
+
+def _append_turn(
+    transcript: list[dict[str, str]],
+    role: str,
+    content: str,
+) -> None:
+    transcript.append({"role": role, "content": content.strip()})
+
+
+def _role_messages(
+    role: str,
+    context: str,
+    transcript: list[dict[str, str]],
+    *,
+    round_num: int,
+    total_rounds: int,
+    is_final_round: bool,
+) -> list[dict[str, str]]:
+    if role == ROLE_MODERATOR:
+        task = (
+            "Produce the final harness patch specification JSON as described "
+            "in your system instructions."
+        )
+    elif role == ROLE_ANALYST and round_num > 1:
+        task = (
+            "Revise your harness proposals addressing the Critic's objections. "
+            "Keep changes minimal and cross-task when possible."
+        )
+    elif role == ROLE_CRITIC and round_num > 1:
+        task = "Re-evaluate the revised proposals. Note any remaining risks."
+    elif role == ROLE_ENGINEER:
+        task = (
+            "Summarize agreements, disputes, and what the Analyst should fix "
+            "next round."
+            if not is_final_round
+            else "No action — moderator follows."
+        )
+    else:
+        task = (
+            "Propose minimal runtime updates for the failure clusters below."
+        )
+
+    history = "\n\n".join(
+        f"### {t['role'].upper()}\n{t['content']}" for t in transcript[-12:]
+    )
+    user = (
+        f"## Context\n{context}\n\n"
+        f"## Review so far\n{history or '(opening round)'}\n\n"
+        f"## Your turn ({role}, round {round_num}/{total_rounds})\n{task}"
+    )
+    return [
+        {"role": "system", "content": ROLE_SYSTEM[role]},
+        {"role": "user", "content": user},
+    ]
+
+
+def _parse_moderator_spec(parsed: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(parsed, dict):
+        return {
+            "failure_patterns": [],
+            "proposed_changes": [],
+            "skills": [],
+            "implementation_notes": "",
+        }
+    return {
+        "failure_patterns": list(parsed.get("failure_patterns") or []),
+        "proposed_changes": list(parsed.get("proposed_changes") or []),
+        "skills": list(parsed.get("skills") or []),
+        "implementation_notes": str(parsed.get("implementation_notes") or ""),
+    }
+
+
+def run_harness_fdcr(
+    failures: list[dict[str, Any]],
+    groups: dict[str, list[dict[str, Any]]],
+    *,
+    client: LLMClient,
+    scope: str | None = None,
+    checkpoint_path: Path | None = None,
+    rounds: int = FDCR_ROUNDS,
+) -> dict[str, Any]:
+    """Run FDCR review passes, then synthesize a moderator JSON spec."""
+    if rounds < 1:
+        raise ValueError("rounds must be at least 1")
+    usage_start = (
+        client.usage_event_count()
+        if hasattr(client, "usage_event_count")
+        else None
+    )
+    if not failures:
+        return {
+            "transcript": [],
+            "spec": _parse_moderator_spec(None),
+            "rounds": rounds,
+            "usage": (
+                client.usage_summary(start_index=usage_start)
+                if usage_start is not None
+                else None
+            ),
+        }
+
+    context = _format_failure_context(failures, groups, scope=scope)
+    context_hash = hashlib.sha256(f"{rounds}\0{context}".encode()).hexdigest()
+    model = str(getattr(client, "model", ""))
+    state: dict[str, Any] = {
+        "version": 1,
+        "status": "pending",
+        "context_hash": context_hash,
+        "model": model,
+        "rounds": rounds,
+        "next_turn_index": 0,
+        "transcript": [],
+        "usage_segments": [],
+    }
+    if checkpoint_path and checkpoint_path.exists():
+        state = json.loads(checkpoint_path.read_text())
+        if state.get("context_hash") != context_hash or state.get("model") != model:
+            raise RuntimeError(
+                f"FDCR checkpoint input/model mismatch: {checkpoint_path}"
+            )
+        if state.get("status") == "completed":
+            return {
+                "transcript": list(state.get("transcript") or []),
+                "spec": _parse_moderator_spec(state.get("spec")),
+                "rounds": rounds,
+                "usage": state.get("usage"),
+                "usage_segments": list(state.get("usage_segments") or []),
+                "checkpoint_status": "completed",
+            }
+
+    transcript: list[dict[str, str]] = list(state.get("transcript") or [])
+    turn_plan = [
+        (round_num, role)
+        for round_num in range(1, rounds + 1)
+        for role in FDCR_ROLES
+    ]
+    next_turn = int(state.get("next_turn_index") or 0)
+
+    for turn_index in range(next_turn, len(turn_plan)):
+        round_num, role = turn_plan[turn_index]
+        is_final = round_num == rounds
+        state["status"] = "running"
+        state["active_turn"] = {
+            "index": turn_index,
+            "round": round_num,
+            "role": role,
+        }
+        if checkpoint_path:
+            _write_checkpoint(checkpoint_path, state)
+        try:
+            messages = _role_messages(
+                role,
+                context,
+                transcript,
+                round_num=round_num,
+                total_rounds=rounds,
+                is_final_round=is_final,
+            )
+            usage_before = (
+                client.usage_event_count()
+                if hasattr(client, "usage_event_count")
+                else None
+            )
+            reply = client.chat(messages, temperature=0.3)
+            _append_turn(transcript, role, reply)
+            if usage_before is not None:
+                state.setdefault("usage_segments", []).append(
+                    client.usage_summary(start_index=usage_before)
+                )
+        except Exception as exc:
+            state["status"] = "interrupted"
+            state["error"] = {
+                "type": type(exc).__name__,
+                "message": str(exc)[:2000],
+            }
+            state["transcript"] = transcript
+            if checkpoint_path:
+                _write_checkpoint(checkpoint_path, state)
+            raise
+        state["transcript"] = transcript
+        state["next_turn_index"] = turn_index + 1
+        state.pop("error", None)
+        if checkpoint_path:
+            _write_checkpoint(checkpoint_path, state)
+
+    try:
+        mod_messages = _role_messages(
+            ROLE_MODERATOR,
+            context,
+            transcript,
+            round_num=rounds,
+            total_rounds=rounds,
+            is_final_round=True,
+        )
+        usage_before = (
+            client.usage_event_count()
+            if hasattr(client, "usage_event_count")
+            else None
+        )
+        spec = _parse_moderator_spec(
+            client.chat_json(mod_messages, temperature=0.0)
+        )
+        _append_turn(
+            transcript,
+            ROLE_MODERATOR,
+            json.dumps(spec, indent=2),
+        )
+        if usage_before is not None:
+            state.setdefault("usage_segments", []).append(
+                client.usage_summary(start_index=usage_before)
+            )
+    except Exception as exc:
+        state["status"] = "interrupted"
+        state["active_turn"] = {"role": ROLE_MODERATOR}
+        state["error"] = {
+            "type": type(exc).__name__,
+            "message": str(exc)[:2000],
+        }
+        state["transcript"] = transcript
+        if checkpoint_path:
+            _write_checkpoint(checkpoint_path, state)
+        raise
+
+    usage = (
+        client.usage_summary(start_index=usage_start)
+        if usage_start is not None
+        else None
+    )
+    state.update({
+        "status": "completed",
+        "transcript": transcript,
+        "spec": spec,
+        "usage": usage,
+    })
+    state.pop("active_turn", None)
+    state.pop("error", None)
+    if checkpoint_path:
+        _write_checkpoint(checkpoint_path, state)
+
+    return {
+        "transcript": transcript,
+        "spec": spec,
+        "rounds": rounds,
+        "usage": usage,
+        "usage_segments": list(state.get("usage_segments") or []),
+        "checkpoint_status": "completed",
+    }
+
+
+def save_fdcr_transcript(payload: dict[str, Any], path: str | Path) -> Path:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2))
+    return out
+
+
+def format_update_spec(spec: dict[str, Any]) -> str:
+    """Render the moderator specification as implementation instructions."""
+    lines = ["## FDCR Review - implement these harness updates\n"]
+    patterns = spec.get("failure_patterns") or []
+    if patterns:
+        lines.append("### Failure patterns\n" + "\n".join(f"- {p}" for p in patterns))
+    changes = spec.get("proposed_changes") or []
+    if changes:
+        lines.append("\n### Proposed changes")
+        for ch in changes:
+            lines.append(
+                f"- [{ch.get('component', '?')}] {ch.get('description', '')}: "
+                f"{ch.get('rationale', '')}"
+            )
+    skills = spec.get("skills") or []
+    if skills:
+        lines.append(
+            "\n### Reusable skills"
+        )
+        lines.append(json.dumps({"skills": skills}, indent=2))
+    notes = spec.get("implementation_notes")
+    if notes:
+        lines.append(f"\n### Implementation notes\n{notes}")
+    lines.append(
+        "\nImplement only the agreed changes. Keep edits minimal and test-safe."
+    )
+    return "\n".join(lines)
+
+
+========================================================================================
+ECDYSIS API: src/ecdysis/llm_client.py
+========================================================================================
+"""Minimal chat-completions client used by FDCR.
+
+Auto-detects the right "disable thinking" body key from ``base_url``:
+
+- DashScope (``dashscope.aliyuncs.com``) → ``{"enable_thinking": False}``
+- OpenRouter (``openrouter.ai``) → ``{"reasoning": {"enabled": False}}``
+- Other OpenAI-compatible endpoints receive no special reasoning field.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import time
+from typing import Any
+
+try:
+    from openai import APIConnectionError, APIError, OpenAI, RateLimitError
+except ModuleNotFoundError:
+    OpenAI = None
+
+    class APIConnectionError(Exception):
+        pass
+
+    class APIError(Exception):
+        pass
+
+    class RateLimitError(Exception):
+        pass
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+DEFAULT_API_KEY_ENV = "DASHSCOPE_API_KEY"
+DEFAULT_MAX_RETRIES = 3
+DEFAULT_RETRY_BACKOFF = 2.0
+
+_LITELLM_PREFIX_RE = re.compile(r"^openai/")
+
+
+def _normalize_model(model: str) -> str:
+    if not model:
+        raise ValueError("model name must be a non-empty string")
+    return _LITELLM_PREFIX_RE.sub("", model, count=1)
+
+
+def _read_default_api_key() -> str | None:
+    for env in (
+        DEFAULT_API_KEY_ENV,
+        "OPENROUTER_API_KEY",
+        "OPENAI_API_KEY",
+        "DASHSCOPE_API_KEY",
+    ):
+        if os.getenv(env):
+            return os.getenv(env)
+    return None
+
+
+def _detect_disable_format(base_url: str) -> str:
+    """Return the right body fragment key for disabling thinking/reasoning."""
+    url = (base_url or "").lower()
+    if "dashscope" in url:
+        return "dashscope"
+    if "openrouter" in url:
+        return "openrouter"
+    return "none"
+
+
+def _build_disable_kwargs(disable_reasoning: bool, base_url: str) -> dict[str, Any]:
+    """Return the extra_body fragment that turns off thinking/reasoning."""
+    if not disable_reasoning:
+        return {}
+    fmt = _detect_disable_format(base_url)
+    if fmt == "dashscope":
+        return {"extra_body": {"enable_thinking": False}}
+    if fmt == "openrouter":
+        return {"extra_body": {"reasoning": {"enabled": False}}}
+    return {}
+
+
+def _extract_json_object(text: str) -> dict | None:
+    if not text:
+        return None
+    text = text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+    candidate = fence_match.group(1) if fence_match else text
+    start = candidate.find("{")
+    end = candidate.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        return None
+    snippet = candidate[start : end + 1]
+    try:
+        return json.loads(snippet)
+    except json.JSONDecodeError:
+        cleaned = re.sub(r",\s*([}\]])", r"\1", snippet)
+        try:
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            return None
+
+
+class LLMClient:
+    """Synchronous OpenAI-compatible chat-completions client.
+
+    Auto-detects the right way to disable thinking/reasoning based on
+    ``base_url``. Supports DashScope, OpenRouter, and any other
+    OpenAI-compatible endpoint.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        *,
+        api_key: str | None = None,
+        base_url: str = DEFAULT_BASE_URL,
+        temperature: float = 0.0,
+        disable_reasoning: bool = True,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        retry_backoff: float = DEFAULT_RETRY_BACKOFF,
+        timeout: float = 120.0,
+    ) -> None:
+        if not model:
+            raise ValueError("model is required")
+        if OpenAI is None:
+            raise RuntimeError(
+                "The 'openai' package is required for real LLM calls. "
+                "Install project dependencies before running without --dry-run."
+            )
+        self.model = _normalize_model(model)
+        self.base_url = base_url
+        resolved_key = api_key or _read_default_api_key()
+        if not resolved_key:
+            raise ValueError(
+                f"API key not found; set {DEFAULT_API_KEY_ENV} "
+                "or pass api_key explicitly"
+            )
+        self.client = OpenAI(
+            api_key=resolved_key,
+            base_url=base_url,
+            timeout=timeout,
+        )
+        self.temperature = temperature
+        self.disable_reasoning = disable_reasoning
+        self.disable_format = _detect_disable_format(base_url)
+        self.max_retries = max_retries
+        self.retry_backoff = retry_backoff
+        self._usage_events: list[dict[str, Any]] = []
+
+    def _build_kwargs(self, messages: list[dict[str, str]], **overrides: Any) -> dict:
+        temp = overrides.pop("temperature", self.temperature)
+        if temp is None:
+            temp = self.temperature
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temp,
+        }
+        disable_kwargs = _build_disable_kwargs(self.disable_reasoning, self.base_url)
+        for key, value in disable_kwargs.items():
+            kwargs.setdefault(key, value)
+        for key, value in overrides.items():
+            if value is not None:
+                kwargs[key] = value
+        return kwargs
+
+    def usage_event_count(self) -> int:
+        return len(self._usage_events)
+
+    def usage_summary(self, start_index: int = 0) -> dict[str, Any]:
+        events = self._usage_events[start_index:]
+
+        def total(field: str) -> int:
+            return sum(int(event.get(field) or 0) for event in events)
+
+        return {
+            "calls_completed": len(events),
+            "attempts": total("attempts"),
+            "duration_seconds": round(
+                sum(float(event.get("duration_seconds") or 0) for event in events), 3
+            ),
+            "prompt_tokens": total("prompt_tokens"),
+            "completion_tokens": total("completion_tokens"),
+            "total_tokens": total("total_tokens"),
+        }
+
+    def _record_usage(
+        self, response: Any, *, attempts: int, duration_seconds: float
+    ) -> None:
+        usage = getattr(response, "usage", None)
+        self._usage_events.append({
+            "model": self.model,
+            "attempts": attempts,
+            "duration_seconds": round(duration_seconds, 3),
+            "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+            "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+            "total_tokens": getattr(usage, "total_tokens", 0) or 0,
+        })
+
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float | None = None,
+        **overrides: Any,
+    ) -> str:
+        kwargs = self._build_kwargs(messages, temperature=temperature, **overrides)
+        last_exc: Exception | None = None
+        started = time.monotonic()
+        for attempt in range(1, self.max_retries + 1):
+            try:
+                response = self.client.chat.completions.create(**kwargs)
+                self._record_usage(
+                    response,
+                    attempts=attempt,
+                    duration_seconds=time.monotonic() - started,
+                )
+                return response.choices[0].message.content or ""
+            except (RateLimitError, APIConnectionError) as exc:
+                last_exc = exc
+                if attempt >= self.max_retries:
+                    raise
+                sleep_for = self.retry_backoff ** attempt
+                logger.warning(
+                    "LLM transient error (attempt %d/%d): %s; retrying in %.1fs",
+                    attempt,
+                    self.max_retries,
+                    exc,
+                    sleep_for,
+                )
+                time.sleep(sleep_for)
+            except APIError as exc:
+                raise RuntimeError(f"LLM API error: {exc}") from exc
+        raise RuntimeError(f"LLM call failed after retries: {last_exc}")
+
+    def chat_json(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float | None = None,
+        **overrides: Any,
+    ) -> dict | None:
+        """Call the model and return the parsed JSON object, or None on failure."""
+        overrides.setdefault("response_format", {"type": "json_object"})
+        text = self.chat(messages, temperature=temperature, **overrides)
+        return _extract_json_object(text)

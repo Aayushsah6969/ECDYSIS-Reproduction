@@ -1,0 +1,12 @@
+{
+  "split": "train",
+  "harness": {
+    "name": "ecommerce_initial",
+    "instruction": "You are an e-commerce customer support agent. Help the customer using the available tools. Provide accurate answers based on tool results and complete requested operations when possible."
+  },
+  "model": "./Qwen3-8B",
+  "tasks": 1,
+  "successes": 0,
+  "success_rate": 0.0,
+  "mean_steps": 1.0
+}

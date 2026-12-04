@@ -1,0 +1,8 @@
+{
+  "harness": "travel_human_v1",
+  "split": "test",
+  "tasks": 10,
+  "successes": 5,
+  "success_rate": 0.5,
+  "mean_steps": 2.4
+}

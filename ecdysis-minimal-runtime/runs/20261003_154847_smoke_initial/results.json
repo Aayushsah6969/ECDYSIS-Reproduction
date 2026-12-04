@@ -1,0 +1,158 @@
+[
+  {
+    "task_id": "T13",
+    "split": "smoke",
+    "goal": "flight",
+    "reward": 0.0,
+    "score_detail": {
+      "goal": "flight",
+      "passed": false
+    },
+    "final": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R100\"}}\n</tool_call>",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 1,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R100\"}}\n</tool_call>",
+        "tool_calls": null
+      }
+    ]
+  },
+  {
+    "task_id": "T14",
+    "split": "smoke",
+    "goal": "email",
+    "reward": 0.0,
+    "score_detail": {
+      "goal": "email",
+      "passed": false
+    },
+    "final": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R200\"}}\n</tool_call>",
+    "final_state": {
+      "reservations": {
+        "R100": {
+          "reservation_id": "R100",
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "flight": "AB123",
+          "date": "2026-11-10",
+          "status": "confirmed",
+          "changeable": true,
+          "refundable": true
+        },
+        "R200": {
+          "reservation_id": "R200",
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "flight": "CD456",
+          "date": "2026-11-12",
+          "status": "confirmed",
+          "changeable": false,
+          "refundable": false
+        },
+        "R300": {
+          "reservation_id": "R300",
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "flight": "EF789",
+          "date": "2026-11-15",
+          "status": "cancelled",
+          "changeable": false,
+          "refundable": false
+        }
+      },
+      "users": {
+        "C100": {
+          "customer_id": "C100",
+          "name": "Maya Chen",
+          "email": "maya@example.com"
+        },
+        "C200": {
+          "customer_id": "C200",
+          "name": "Noah Patel",
+          "email": "noah@example.com"
+        },
+        "C300": {
+          "customer_id": "C300",
+          "name": "Ava Singh",
+          "email": "ava@example.com"
+        }
+      },
+      "flights": [
+        "AB123",
+        "CD456",
+        "EF789",
+        "GH111",
+        "JK222"
+      ]
+    },
+    "steps": 1,
+    "trajectory": [
+      {
+        "type": "assistant",
+        "step": 0,
+        "content": "<tool_call>\n{\"name\": \"get_reservation_details\", \"arguments\": {\"reservation_id\": \"R200\"}}\n</tool_call>",
+        "tool_calls": null
+      }
+    ]
+  }
+]

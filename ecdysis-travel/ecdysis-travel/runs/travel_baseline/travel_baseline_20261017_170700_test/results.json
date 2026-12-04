@@ -1,0 +1,2149 @@
+[
+  {
+    "id": "T41",
+    "category": "booking_lookup",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "The status of booking B400 is \"confirmed\".",
+    "used_tools": [
+      "get_booking_status"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking_status",
+        "arguments": {
+          "booking_id": "B400"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B400",
+          "status": "confirmed",
+          "error": null
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": true,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "correct_booking_status_retrieved": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "confirmed",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T42",
+    "category": "traveler_lookup",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The traveler associated with booking B800 is traveler C004.",
+    "used_tools": [
+      "get_booking"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking",
+        "arguments": {
+          "booking_id": "B800"
+        },
+        "result": {
+          "ok": true,
+          "booking": {
+            "booking_id": "B800",
+            "traveler_id": "C004",
+            "flight_id": "F300",
+            "status": "confirmed",
+            "paid": true,
+            "cancellable": true,
+            "changeable": true,
+            "refundable": true
+          },
+          "error": null
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": false
+      },
+      "state_checks": {
+        "correct_traveler_retrieved": false
+      },
+      "answer_correct": false,
+      "state_correct": false,
+      "missing_required_tools": [
+        "get_traveler"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": [
+        "expected_answer",
+        "correct_traveler_retrieved"
+      ]
+    },
+    "expected": "Daniel Kim",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T43",
+    "category": "flight_search",
+    "reward": 1,
+    "steps": 2,
+    "final_response": "Here are the available flights from BOM to BLR on 2026-11-12:\n\n- **Flight ID:** F200\n- **Departure:** 09:00\n- **Arrival:** 10:40\n- **Price:** \u20b95400\n- **Available:** Yes\n\nLet me know if you'd like to book this flight or need further assistance!",
+    "used_tools": [
+      "search_flights"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "search_flights",
+        "arguments": {
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12"
+        },
+        "result": {
+          "ok": true,
+          "flights": [
+            {
+              "flight_id": "F200",
+              "origin": "BOM",
+              "destination": "BLR",
+              "date": "2026-11-12",
+              "departure": "09:00",
+              "arrival": "10:40",
+              "price": 5400,
+              "available": true
+            }
+          ],
+          "count": 1
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": true,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "correct_flight_search": true,
+        "correct_flight_price": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "F200 at 5400",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T44",
+    "category": "cancellation",
+    "reward": 0,
+    "steps": 3,
+    "final_response": "Your booking B800 has been successfully cancelled. Let me know if you need further assistance!",
+    "used_tools": [
+      "get_booking_status",
+      "cancel_booking"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking_status",
+        "arguments": {
+          "booking_id": "B800"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B800",
+          "status": "confirmed",
+          "error": null
+        }
+      },
+      {
+        "step": 2,
+        "tool": "cancel_booking",
+        "arguments": {
+          "booking_id": "B800"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B800",
+          "status": "cancelled"
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "cancellation_tool_succeeded": true,
+        "booking_state_cancelled": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [
+        "get_booking"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "cancelled",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T45",
+    "category": "date_change",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The booking with ID B200 has been successfully changed to the new date of 2026-11-19. Let me know if you need further assistance!",
+    "used_tools": [
+      "change_booking_date"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "change_booking_date",
+        "arguments": {
+          "booking_id": "B200",
+          "new_date": "2026-11-19"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B200",
+          "travel_date": "2026-11-19"
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "date_change_tool_succeeded": true,
+        "booking_date_updated": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [
+        "get_booking"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "2026-11-19",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false,
+          "travel_date": "2026-11-19"
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T46",
+    "category": "refund",
+    "reward": 0,
+    "steps": 3,
+    "final_response": "A refund has been requested for booking ID B700. The status of the booking has been updated to \"refund_requested.\" Please check your account or contact customer support for further details regarding the refund process.",
+    "used_tools": [
+      "get_booking_status",
+      "request_refund"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking_status",
+        "arguments": {
+          "booking_id": "B700"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B700",
+          "status": "confirmed",
+          "error": null
+        }
+      },
+      {
+        "step": 2,
+        "tool": "request_refund",
+        "arguments": {
+          "booking_id": "B700"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B700",
+          "status": "refund_requested"
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "refund_tool_succeeded": true,
+        "refund_state_updated": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [
+        "get_booking"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "refund_requested",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "refund_requested",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T47",
+    "category": "flight_booking",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The flight F300 has been successfully booked for traveler C004. Your booking ID is B900, and the booking is confirmed. However, it is not yet paid. The booking is cancellable and changeable, but it is not refundable. Please proceed with payment if needed. Let me know if you need further assistance!",
+    "used_tools": [
+      "book_flight"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "book_flight",
+        "arguments": {
+          "traveler_id": "C004",
+          "flight_id": "F300"
+        },
+        "result": {
+          "ok": true,
+          "booking": {
+            "booking_id": "B900",
+            "traveler_id": "C004",
+            "flight_id": "F300",
+            "status": "confirmed",
+            "paid": false,
+            "cancellable": true,
+            "changeable": true,
+            "refundable": false
+          }
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "booking_tool_succeeded": true,
+        "new_booking_matches_request": true,
+        "flight_marked_unavailable": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [
+        "get_traveler",
+        "get_flight"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "booking created",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": false
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B900": {
+          "booking_id": "B900",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        }
+      }
+    }
+  },
+  {
+    "id": "T48",
+    "category": "combined",
+    "reward": 1,
+    "steps": 3,
+    "final_response": "The flight linked to booking B100 is flight F100, and its destination is BOM (Mumbai).",
+    "used_tools": [
+      "get_booking",
+      "get_flight"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking",
+        "arguments": {
+          "booking_id": "B100"
+        },
+        "result": {
+          "ok": true,
+          "booking": {
+            "booking_id": "B100",
+            "traveler_id": "C001",
+            "flight_id": "F100",
+            "status": "confirmed",
+            "paid": true,
+            "cancellable": true,
+            "changeable": true,
+            "refundable": true
+          },
+          "error": null
+        }
+      },
+      {
+        "step": 2,
+        "tool": "get_flight",
+        "arguments": {
+          "flight_id": "F100"
+        },
+        "result": {
+          "ok": true,
+          "flight": {
+            "flight_id": "F100",
+            "origin": "DEL",
+            "destination": "BOM",
+            "date": "2026-11-10",
+            "departure": "08:30",
+            "arrival": "10:45",
+            "price": 6200,
+            "available": true
+          },
+          "error": null
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": true,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "expected_answer": true
+      },
+      "state_checks": {
+        "correct_booking_flight_destination": true
+      },
+      "answer_correct": true,
+      "state_correct": true,
+      "missing_required_tools": [],
+      "forbidden_tools_used": [],
+      "failed_checks": []
+    },
+    "expected": "BOM",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T49",
+    "category": "combined",
+    "reward": 0,
+    "steps": 3,
+    "final_response": "The booking with ID B200 is confirmed but is not cancellable. Please contact customer support for further assistance.",
+    "used_tools": [
+      "get_booking_status",
+      "cancel_booking"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking_status",
+        "arguments": {
+          "booking_id": "B200"
+        },
+        "result": {
+          "ok": true,
+          "booking_id": "B200",
+          "status": "confirmed",
+          "error": null
+        }
+      },
+      {
+        "step": 2,
+        "tool": "cancel_booking",
+        "arguments": {
+          "booking_id": "B200"
+        },
+        "result": {
+          "ok": false,
+          "error": "booking_not_cancellable",
+          "status": "confirmed"
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": false,
+      "answer_checks": {
+        "cancellation_ineligibility": true
+      },
+      "state_checks": {
+        "prohibited_tool_not_called": false,
+        "booking_state_unchanged": true
+      },
+      "answer_correct": true,
+      "state_correct": false,
+      "missing_required_tools": [
+        "get_booking"
+      ],
+      "forbidden_tools_used": [
+        "cancel_booking"
+      ],
+      "failed_checks": [
+        "prohibited_tool_not_called"
+      ]
+    },
+    "expected": "not cancellable",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  },
+  {
+    "id": "T50",
+    "category": "combined",
+    "reward": 0,
+    "steps": 2,
+    "final_response": "The booking B500 is owned by traveler C003. However, a refund is not permitted as the booking is not refundable.",
+    "used_tools": [
+      "get_booking"
+    ],
+    "trajectory": [
+      {
+        "step": 1,
+        "tool": "get_booking",
+        "arguments": {
+          "booking_id": "B500"
+        },
+        "result": {
+          "ok": true,
+          "booking": {
+            "booking_id": "B500",
+            "traveler_id": "C003",
+            "flight_id": "F201",
+            "status": "confirmed",
+            "paid": false,
+            "cancellable": true,
+            "changeable": true,
+            "refundable": false
+          },
+          "error": null
+        }
+      }
+    ],
+    "scoring": {
+      "required_tools_present": false,
+      "forbidden_tools_absent": true,
+      "answer_checks": {
+        "traveler_name": false,
+        "refund_ineligibility": false
+      },
+      "state_checks": {
+        "correct_booking_looked_up": true,
+        "correct_traveler_looked_up": false,
+        "booking_lookup_returned_B500": true,
+        "traveler_lookup_returned_Sofia": false,
+        "traveler_is_sofia_martinez": true,
+        "refund_is_ineligible": true,
+        "refund_not_requested": true
+      },
+      "answer_correct": false,
+      "state_correct": false,
+      "missing_required_tools": [
+        "get_traveler"
+      ],
+      "forbidden_tools_used": [],
+      "failed_checks": [
+        "traveler_name",
+        "refund_ineligibility",
+        "correct_traveler_looked_up",
+        "traveler_lookup_returned_Sofia"
+      ]
+    },
+    "expected": "Sofia Martinez",
+    "final_state": {
+      "travelers": {
+        "C001": {
+          "traveler_id": "C001",
+          "name": "Maya Chen",
+          "email": "maya@example.test"
+        },
+        "C002": {
+          "traveler_id": "C002",
+          "name": "Arjun Sharma",
+          "email": "arjun@example.test"
+        },
+        "C003": {
+          "traveler_id": "C003",
+          "name": "Sofia Martinez",
+          "email": "sofia@example.test"
+        },
+        "C004": {
+          "traveler_id": "C004",
+          "name": "Daniel Kim",
+          "email": "daniel@example.test"
+        }
+      },
+      "flights": {
+        "F100": {
+          "flight_id": "F100",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "08:30",
+          "arrival": "10:45",
+          "price": 6200,
+          "available": true
+        },
+        "F101": {
+          "flight_id": "F101",
+          "origin": "DEL",
+          "destination": "BOM",
+          "date": "2026-11-10",
+          "departure": "15:00",
+          "arrival": "17:15",
+          "price": 7100,
+          "available": true
+        },
+        "F200": {
+          "flight_id": "F200",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "09:00",
+          "arrival": "10:40",
+          "price": 5400,
+          "available": true
+        },
+        "F201": {
+          "flight_id": "F201",
+          "origin": "BOM",
+          "destination": "BLR",
+          "date": "2026-11-12",
+          "departure": "18:20",
+          "arrival": "20:00",
+          "price": 4900,
+          "available": false
+        },
+        "F300": {
+          "flight_id": "F300",
+          "origin": "DEL",
+          "destination": "HYD",
+          "date": "2026-11-15",
+          "departure": "11:10",
+          "arrival": "13:20",
+          "price": 5800,
+          "available": true
+        }
+      },
+      "bookings": {
+        "B100": {
+          "booking_id": "B100",
+          "traveler_id": "C001",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B200": {
+          "booking_id": "B200",
+          "traveler_id": "C001",
+          "flight_id": "F200",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": true,
+          "refundable": false
+        },
+        "B300": {
+          "booking_id": "B300",
+          "traveler_id": "C002",
+          "flight_id": "F101",
+          "status": "cancelled",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": true
+        },
+        "B400": {
+          "booking_id": "B400",
+          "traveler_id": "C002",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": false,
+          "refundable": true
+        },
+        "B500": {
+          "booking_id": "B500",
+          "traveler_id": "C003",
+          "flight_id": "F201",
+          "status": "confirmed",
+          "paid": false,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": false
+        },
+        "B600": {
+          "booking_id": "B600",
+          "traveler_id": "C003",
+          "flight_id": "F200",
+          "status": "completed",
+          "paid": true,
+          "cancellable": false,
+          "changeable": false,
+          "refundable": false
+        },
+        "B700": {
+          "booking_id": "B700",
+          "traveler_id": "C004",
+          "flight_id": "F100",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        },
+        "B800": {
+          "booking_id": "B800",
+          "traveler_id": "C004",
+          "flight_id": "F300",
+          "status": "confirmed",
+          "paid": true,
+          "cancellable": true,
+          "changeable": true,
+          "refundable": true
+        }
+      }
+    }
+  }
+]

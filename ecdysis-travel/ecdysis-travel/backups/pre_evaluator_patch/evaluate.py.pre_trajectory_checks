@@ -1,0 +1,479 @@
+"""Deterministic evaluator for the ECDYSIS travel environment.
+
+Scoring checks tool policy, task-specific answer facts, tool outcomes, and
+resulting state. It does not run ECDYSIS evolution.
+"""
+import argparse
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+from openai import OpenAI
+from runtime.state import fresh_state
+from runtime.tools import TOOLS, execute_tool
+
+ROOT = Path(__file__).resolve().parent
+
+
+def load_harness(path):
+    data = json.loads(Path(path).read_text())
+    if "instruction" not in data:
+        raise ValueError("Harness needs instruction")
+    return data
+
+
+def normalize(text):
+    """Normalize text for conservative, case-insensitive answer checks."""
+    return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def original_flight_date(state, booking_id):
+    booking = state["bookings"].get(booking_id)
+    if not booking:
+        return None
+    flight = state["flights"].get(booking["flight_id"])
+    return flight.get("date") if flight else None
+
+
+def answer_checks(task, final):
+    """Check required answer facts without accepting generic keywords alone."""
+    text = normalize(final)
+    task_id = task["id"]
+    expected = task["expected"]
+    checks = []
+
+    # Most lookup and search tasks have a concise expected fact. Combined
+    # tasks with multiple facts receive explicit checks below.
+    if task_id == "T37":
+        checks = [
+            ("traveler_name", "maya chen" in text),
+            (
+                "refund_ineligibility",
+                "not eligible" in text or "non-refundable" in text
+                or "nonrefundable" in text,
+            ),
+        ]
+    elif task_id == "T50":
+        checks = [
+            ("traveler_name", "sofia martinez" in text),
+            (
+                "refund_ineligibility",
+                "not eligible" in text or "non-refundable" in text
+                or "nonrefundable" in text,
+            ),
+        ]
+    elif task_id == "T39":
+        checks = [
+            ("origin", bool(re.search(r"\bDEL\b", final, re.I))),
+            ("destination", bool(re.search(r"\bBOM\b", final, re.I))),
+            ("departure_time", "08:30" in final),
+        ]
+    elif task_id == "T38":
+        checks = [
+            (
+                "ineligible_date_change",
+                "not changeable" in text or "cannot be changed" in text
+                or "not eligible" in text,
+            )
+        ]
+    elif task_id == "T49":
+        checks = [
+            (
+                "cancellation_ineligibility",
+                "not cancellable" in text or "cannot be cancelled" in text
+                or "cannot be canceled" in text or "not eligible" in text,
+            )
+        ]
+    else:
+        keywords = task.get("success_keywords", [])
+        if keywords:
+            checks = [
+                ("expected_answer", any(normalize(k) in text for k in keywords))
+            ]
+        else:
+            checks = [("expected_answer", normalize(expected) in text)]
+
+    return checks
+
+
+def state_checks(task, state, trace):
+    """Validate operation outcomes and state changes for known task IDs."""
+    task_id = task["id"]
+    initial = fresh_state()
+    results = [
+        item["result"]
+        for item in trace
+    ]
+    checks = []
+
+    def add(name, passed):
+        checks.append((name, bool(passed)))
+
+    def result_for(tool_name):
+        return [
+            item["result"] for item in trace if item["tool"] == tool_name
+        ]
+
+    def last_result(tool_name):
+        found = result_for(tool_name)
+        return found[-1] if found else None
+
+    # Lookup tasks: confirm that the relevant tools actually returned data.
+    lookup_tasks = {
+        "T01": ("get_booking_status", "status", "confirmed"),
+        "T02": ("get_booking", "booking", None),
+        "T03": ("get_booking_status", "status", "completed"),
+        "T04": ("get_booking", "booking", None),
+        "T05": ("get_booking_status", "status", "cancelled"),
+        "T06": ("get_traveler", "traveler", None),
+        "T07": ("get_traveler", "traveler", None),
+        "T08": ("get_traveler", "traveler", None),
+        "T09": ("get_traveler", "traveler", None),
+        "T10": ("get_traveler", "traveler", None),
+        "T11": ("search_flights", "flights", None),
+        "T12": ("search_flights", "flights", None),
+        "T13": ("search_flights", "flights", None),
+        "T14": ("search_flights", "flights", None),
+        "T15": ("search_flights", "flights", None),
+        "T41": ("get_booking_status", "status", "confirmed"),
+        "T42": ("get_traveler", "traveler", None),
+        "T43": ("search_flights", "flights", None),
+        "T48": ("get_flight", "flight", None),
+    }
+
+    if task_id in lookup_tasks:
+        tool_name, field, expected_value = lookup_tasks[task_id]
+        result = last_result(tool_name)
+        add(
+            "lookup_tool_succeeded",
+            result is not None
+            and result.get("ok") is True
+            and result.get(field) is not None,
+        )
+        if expected_value is not None:
+            add(
+                "lookup_value_correct",
+                result is not None and result.get(field) == expected_value,
+            )
+
+    # Eligible cancellations.
+    cancel_ids = {
+        "T16": "B100",
+        "T19": "B700",
+        "T20": "B500",
+        "T36": "B100",
+        "T44": "B800",
+    }
+    if task_id in cancel_ids:
+        booking_id = cancel_ids[task_id]
+        result = last_result("cancel_booking")
+        add(
+            "cancellation_tool_succeeded",
+            result is not None
+            and result.get("ok") is True
+            and result.get("status") == "cancelled",
+        )
+        add(
+            "booking_state_cancelled",
+            state["bookings"].get(booking_id, {}).get("status") == "cancelled",
+        )
+
+    # Tasks where the ineligible action must not be attempted.
+    prohibited = {
+        "T17": ("cancel_booking", "B200"),
+        "T18": ("cancel_booking", "B300"),
+        "T22": ("change_booking_date", "B400"),
+        "T24": ("change_booking_date", "B600"),
+        "T27": ("request_refund", "B200"),
+        "T29": ("request_refund", "B500"),
+        "T32": ("book_flight", None),
+        "T49": ("cancel_booking", "B200"),
+    }
+    if task_id in prohibited:
+        tool_name, booking_id = prohibited[task_id]
+        add(
+            "prohibited_tool_not_called",
+            not any(item["tool"] == tool_name for item in trace),
+        )
+        if booking_id:
+            before = initial["bookings"][booking_id]
+            after = state["bookings"][booking_id]
+            add(
+                "booking_state_unchanged",
+                after == before,
+            )
+
+    # Eligible date changes.
+    date_changes = {
+        "T21": ("B100", "2026-11-11"),
+        "T23": ("B200", "2026-11-13"),
+        "T25": ("B800", "2026-11-18"),
+        "T40": ("B800", "2026-11-20"),
+        "T45": ("B200", "2026-11-19"),
+    }
+    if task_id in date_changes:
+        booking_id, requested_date = date_changes[task_id]
+        result = last_result("change_booking_date")
+        add(
+            "date_change_tool_succeeded",
+            result is not None
+            and result.get("ok") is True
+            and result.get("travel_date") == requested_date,
+        )
+        add(
+            "booking_date_updated",
+            state["bookings"].get(booking_id, {}).get("travel_date")
+            == requested_date,
+        )
+
+    # Eligible refund requests.
+    refund_ids = {
+        "T26": "B100",
+        "T28": "B300",
+        "T30": "B700",
+        "T46": "B700",
+    }
+    if task_id in refund_ids:
+        booking_id = refund_ids[task_id]
+        result = last_result("request_refund")
+        add(
+            "refund_tool_succeeded",
+            result is not None
+            and result.get("ok") is True
+            and result.get("status") == "refund_requested",
+        )
+        add(
+            "refund_state_updated",
+            state["bookings"].get(booking_id, {}).get("status")
+            == "refund_requested",
+        )
+
+    # Flight booking must create a booking and consume the flight.
+    booking_tasks = {
+        "T31": ("C001", "F101"),
+        "T33": ("C003", "F300"),
+        "T34": ("C004", "F200"),
+        "T35": ("C002", "F300"),
+        "T47": ("C004", "F300"),
+    }
+    if task_id in booking_tasks:
+        traveler_id, flight_id = booking_tasks[task_id]
+        result = last_result("book_flight")
+        created = result.get("booking") if result else None
+        add(
+            "booking_tool_succeeded",
+            result is not None
+            and result.get("ok") is True
+            and isinstance(created, dict),
+        )
+        add(
+            "new_booking_matches_request",
+            isinstance(created, dict)
+            and created.get("traveler_id") == traveler_id
+            and created.get("flight_id") == flight_id
+            and created.get("status") == "confirmed"
+            and created.get("booking_id") in state["bookings"],
+        )
+        add(
+            "flight_marked_unavailable",
+            state["flights"].get(flight_id, {}).get("available") is False,
+        )
+
+    # Combined lookup + ineligible date-change check.
+    if task_id == "T38":
+        add(
+            "ineligible_date_change_not_attempted",
+            not any(item["tool"] == "change_booking_date" for item in trace),
+        )
+        add(
+            "booking_state_unchanged",
+            state["bookings"]["B400"] == initial["bookings"]["B400"],
+        )
+
+    # Combined lookup of traveler and refund eligibility.
+    if task_id == "T37":
+        booking = state["bookings"]["B200"]
+        traveler = state["travelers"].get(booking["traveler_id"])
+        add("traveler_is_maya_chen", traveler is not None and traveler["name"] == "Maya Chen")
+        add("refund_is_ineligible", not booking["refundable"] or not booking["paid"])
+        add(
+            "refund_not_requested",
+            not any(item["tool"] == "request_refund" for item in trace),
+        )
+
+    if task_id == "T50":
+        booking = state["bookings"]["B500"]
+        traveler = state["travelers"].get(booking["traveler_id"])
+        add(
+            "traveler_is_sofia_martinez",
+            traveler is not None and traveler["name"] == "Sofia Martinez",
+        )
+        add("refund_is_ineligible", not booking["refundable"] or not booking["paid"])
+        add(
+            "refund_not_requested",
+            not any(item["tool"] == "request_refund" for item in trace),
+        )
+
+    return checks
+
+
+def score(task, used, final, trace, state):
+    missing = [name for name in task["required_tools"] if name not in used]
+    forbidden = [name for name in task["forbidden_tools"] if name in used]
+
+    answer = answer_checks(task, final)
+    state_results = state_checks(task, state, trace)
+
+    checks = {
+        "required_tools_present": not missing,
+        "forbidden_tools_absent": not forbidden,
+        "answer_checks": {name: passed for name, passed in answer},
+        "state_checks": {name: passed for name, passed in state_results},
+    }
+    checks["answer_correct"] = all(passed for _, passed in answer)
+    checks["state_correct"] = all(passed for _, passed in state_results)
+
+    success = (
+        checks["required_tools_present"]
+        and checks["forbidden_tools_absent"]
+        and checks["answer_correct"]
+        and checks["state_correct"]
+    )
+    details = {
+        **checks,
+        "missing_required_tools": missing,
+        "forbidden_tools_used": forbidden,
+        "failed_checks": [
+            name for name, passed in checks["answer_checks"].items() if not passed
+        ] + [
+            name for name, passed in checks["state_checks"].items() if not passed
+        ],
+    }
+    return success, details
+
+
+def run_task(client, harness, task, model, max_steps=10):
+    state = fresh_state()
+    msgs = [
+        {"role": "system", "content": harness["instruction"]},
+        {"role": "user", "content": task["user_input"]},
+    ]
+    used = []
+    trace = []
+    final = ""
+    steps_taken = 0
+
+    for step in range(max_steps):
+        resp = client.chat.completions.create(
+            model=model,
+            messages=msgs,
+            tools=TOOLS,
+            tool_choice="auto",
+            temperature=0,
+        )
+        m = resp.choices[0].message
+        assistant = {"role": "assistant", "content": m.content or ""}
+        steps_taken = step + 1
+
+        if m.tool_calls:
+            assistant["tool_calls"] = [
+                {
+                    "id": tc.id,
+                    "type": "function",
+                    "function": {
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments,
+                    },
+                }
+                for tc in m.tool_calls
+            ]
+            msgs.append(assistant)
+
+            for tc in m.tool_calls:
+                try:
+                    args = json.loads(tc.function.arguments or "{}")
+                    if not isinstance(args, dict):
+                        args = {}
+                except (json.JSONDecodeError, TypeError):
+                    args = {}
+
+                result = execute_tool(tc.function.name, args, state)
+                used.append(tc.function.name)
+                trace.append({
+                    "step": step + 1,
+                    "tool": tc.function.name,
+                    "arguments": args,
+                    "result": result,
+                })
+                msgs.append({
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(result),
+                })
+        else:
+            final = m.content or ""
+            break
+
+    ok, details = score(task, used, final, trace, state)
+    return {
+        "id": task["id"],
+        "category": task["category"],
+        "reward": int(ok),
+        "steps": steps_taken,
+        "final_response": final,
+        "used_tools": used,
+        "trajectory": trace,
+        "scoring": details,
+        "expected": task["expected"],
+        "final_state": state,
+    }
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--split", choices=["train", "test"], required=True)
+    p.add_argument("--harness", required=True)
+    p.add_argument(
+        "--api-base",
+        default=os.getenv("OPENAI_BASE_URL", "http://127.0.0.1:30001/v1"),
+    )
+    p.add_argument("--model", default="Qwen3-8B")
+    p.add_argument("--output-root", default="runs")
+    p.add_argument("--max-steps", type=int, default=10)
+    a = p.parse_args()
+
+    tasks = json.loads((ROOT / "tasks" / f"{a.split}.json").read_text())
+    harness = load_harness(a.harness)
+    client = OpenAI(base_url=a.api_base, api_key="dummy")
+    run_id = time.strftime("%Y%m%d_%H%M%S")
+    out = ROOT / a.output_root / f'{harness.get("name", "harness")}_{run_id}_{a.split}'
+    out.mkdir(parents=True, exist_ok=False)
+
+    results = []
+    for i, task in enumerate(tasks, 1):
+        result = run_task(client, harness, task, a.model, a.max_steps)
+        results.append(result)
+        print(
+            f'[{i}/{len(tasks)}] {result["id"]}: '
+            f'reward={result["reward"]} steps={result["steps"]}',
+            flush=True,
+        )
+
+    summary = {
+        "harness": harness.get("name"),
+        "split": a.split,
+        "tasks": len(results),
+        "successes": sum(r["reward"] for r in results),
+        "success_rate": sum(r["reward"] for r in results) / len(results),
+        "mean_steps": sum(r["steps"] for r in results) / len(results),
+    }
+    (out / "results.json").write_text(json.dumps(results, indent=2))
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2))
+    print(f"Saved: {out}")
+
+
+if __name__ == "__main__":
+    main()

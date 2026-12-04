@@ -1,0 +1,33 @@
+[
+  {
+    "task_id": "T01",
+    "category": "order_lookup",
+    "user_input": "What is the status of my order O100?",
+    "reward": 0,
+    "steps": 1,
+    "final_response": "<tool_call>\n{\"name\": \"get_order\", \"arguments\": {\"order_id\": \"O100\"}}\n</tool_call>",
+    "trajectory": [
+      {
+        "type": "assistant",
+        "content": "<tool_call>\n{\"name\": \"get_order\", \"arguments\": {\"order_id\": \"O100\"}}\n</tool_call>",
+        "tool_calls": []
+      }
+    ],
+    "scoring": {
+      "reward": 0,
+      "success": false,
+      "required_tools": [
+        "get_order"
+      ],
+      "missing_required_tools": [
+        "get_order"
+      ],
+      "forbidden_tools": [],
+      "forbidden_tools_used": [],
+      "success_keywords": [
+        "confirmed"
+      ],
+      "keyword_match": false
+    }
+  }
+]

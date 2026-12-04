@@ -1,0 +1,9 @@
+{
+  "split": "train",
+  "harness": "initial",
+  "model": "./Qwen3-8B",
+  "tasks": 8,
+  "successes": 7.0,
+  "success_rate": 0.875,
+  "mean_steps": 2.125
+}

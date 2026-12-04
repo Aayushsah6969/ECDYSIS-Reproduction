@@ -1,0 +1,259 @@
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def save_json(path, data):
+    Path(path).write_text(json.dumps(data, indent=2))
+
+
+def run_evaluation(harness_path, output_root, api_base, api_key, model):
+    cmd = [
+        sys.executable, str(ROOT / "evaluate.py"),
+        "--split", "train",
+        "--harness", str(harness_path),
+        "--output-root", str(output_root),
+        "--api-base", api_base,
+        "--api-key", api_key,
+        "--model", model,
+    ]
+    subprocess.run(cmd, cwd=ROOT, check=True)
+
+    summaries = list(Path(output_root).glob("*/summary.json"))
+    if not summaries:
+        raise RuntimeError(f"No summary.json found under {output_root}")
+
+    latest = max(summaries, key=lambda p: p.stat().st_mtime)
+    return read_json(latest), read_json(latest.parent / "results.json"), latest.parent
+
+
+def compact_evidence(results):
+    evidence = []
+    for r in results:
+        if r["reward"] >= 1:
+            continue
+
+        # Keep the evidence concise while retaining the actual failure.
+        tool_events = []
+        for event in r.get("trajectory", []):
+            if event.get("type") == "tool_result":
+                tool_events.append({
+                    "tool": event.get("tool"),
+                    "arguments": event.get("arguments"),
+                    "result": event.get("result"),
+                })
+
+        evidence.append({
+            "task_id": r["task_id"],
+            "goal": r["goal"],
+            "user_request": next(
+                (e.get("content", "") for e in r.get("trajectory", [])
+                 if e.get("type") == "assistant"),
+                ""
+            ),
+            "score_detail": r.get("score_detail"),
+            "final_answer": r.get("final"),
+            "tool_events": tool_events,
+        })
+    return evidence
+
+
+def generate_candidate(current, results, iteration, api_base, api_key, model):
+    failures = compact_evidence(results)
+
+    # Include the successful cases as counter-evidence, not just failures.
+    successes = [
+        {
+            "task_id": r["task_id"],
+            "goal": r["goal"],
+            "final_answer": r.get("final", ""),
+            "score_detail": r.get("score_detail"),
+        }
+        for r in results if r["reward"] >= 1
+    ]
+
+    instruction = f"""
+You are improving the system instruction for an LLM airline-support agent.
+The current instruction and observed training results are below.
+
+CURRENT HARNESS:
+{json.dumps(current, ensure_ascii=False)}
+
+FAILED TRAINING TASKS:
+{json.dumps(failures, ensure_ascii=False)}
+
+SUCCESSFUL TRAINING TASKS:
+{json.dumps(successes, ensure_ascii=False)}
+
+Produce one revised harness as a JSON object with exactly these keys:
+"name", "instruction".
+
+Requirements:
+- Keep the instruction focused, explicit, and actionable.
+- Use the observed failures to identify specific missing rules.
+- Preserve behavior that already succeeds.
+- Require reservation lookup before decisions about reservation status,
+  dates, eligibility, changes, or cancellation.
+- Require eligibility checks before action tools.
+- Require verification after successful mutations.
+- Preserve dates in the exact ISO format returned by tools.
+- Do not invent tool names or environment facts.
+- Do not include commentary or Markdown fences.
+- The name must be "evolved_{iteration}".
+Return valid JSON only.
+""".strip()
+
+    response = requests.post(
+        api_base.rstrip("/") + "/chat/completions",
+        headers={
+            "Authorization": "Bearer " + api_key,
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a careful prompt engineer. Return valid JSON only."
+                },
+                {"role": "user", "content": instruction},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 1200,
+        },
+        timeout=180,
+    )
+    response.raise_for_status()
+    content = response.json()["choices"][0]["message"].get("content") or ""
+
+    # Allow for occasional JSON wrapped in Markdown fences.
+    content = re.sub(r"^\s*```(?:json)?\s*", "", content)
+    content = re.sub(r"\s*```\s*$", "", content)
+
+    try:
+        candidate = json.loads(content)
+    except json.JSONDecodeError:
+        start, end = content.find("{"), content.rfind("}")
+        if start < 0 or end <= start:
+            raise ValueError(f"Model did not return JSON:\n{content}")
+        candidate = json.loads(content[start:end + 1])
+
+    if not isinstance(candidate.get("instruction"), str):
+        raise ValueError(f"Candidate has no string instruction:\n{candidate}")
+    candidate["name"] = f"evolved_{iteration}"
+    return candidate
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", default="harnesses/initial.json")
+    parser.add_argument("--iterations", type=int, default=3)
+    parser.add_argument(
+        "--api-base",
+        default=os.getenv("ECDYSIS_API_BASE", "http://127.0.0.1:30001/v1"),
+    )
+    parser.add_argument(
+        "--api-key",
+        default=os.getenv("ECDYSIS_API_KEY", "local-not-required"),
+    )
+    parser.add_argument(
+        "--model",
+        default=os.getenv("ECDYSIS_MODEL", "./Qwen3-8B"),
+    )
+    args = parser.parse_args()
+
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    run_root = ROOT / "evolution_runs" / stamp
+    run_root.mkdir(parents=True, exist_ok=True)
+
+    current_path = (ROOT / args.start).resolve()
+    current = read_json(current_path)
+
+    print(f"Starting harness: {current['name']}")
+    print(f"Evolution artifacts: {run_root}")
+
+    current_summary, current_results, current_eval_dir = run_evaluation(
+        current_path, run_root / "evaluations" / "initial",
+        args.api_base, args.api_key, args.model,
+    )
+    best_score = current_summary["success_rate"]
+    best_path = run_root / "best_harness.json"
+    save_json(best_path, current)
+    save_json(run_root / "history.json", [{
+        "iteration": 0,
+        "harness": current["name"],
+        "score": best_score,
+        "accepted": True,
+        "evaluation_dir": str(current_eval_dir),
+    }])
+
+    print(f"\nInitial training score: {best_score:.1%}")
+
+    for iteration in range(1, args.iterations + 1):
+        if best_score >= 1.0:
+            print("Training score is already 100%; stopping early.")
+            break
+
+        print(f"\n--- Evolution iteration {iteration} ---")
+        candidate = generate_candidate(
+            current, current_results, iteration,
+            args.api_base, args.api_key, args.model,
+        )
+        candidate_path = run_root / f"candidate_{iteration}.json"
+        save_json(candidate_path, candidate)
+        print(f"Generated candidate: {candidate_path}")
+
+        summary, results, eval_dir = run_evaluation(
+            candidate_path,
+            run_root / "evaluations" / f"candidate_{iteration}",
+            args.api_base, args.api_key, args.model,
+        )
+        score = summary["success_rate"]
+        accepted = score > best_score
+
+        history_path = run_root / "history.json"
+        history = read_json(history_path)
+        history.append({
+            "iteration": iteration,
+            "harness": candidate["name"],
+            "score": score,
+            "accepted": accepted,
+            "evaluation_dir": str(eval_dir),
+        })
+        save_json(history_path, history)
+
+        print(
+            f"Candidate score: {score:.1%}; "
+            f"best score: {best_score:.1%}; "
+            f"{'ACCEPTED' if accepted else 'REJECTED (no strict improvement)'}"
+        )
+
+        if accepted:
+            current = candidate
+            current_path = candidate_path
+            current_results = results
+            best_score = score
+            save_json(best_path, current)
+
+    print("\n=== Evolution complete ===")
+    print(f"Best training score: {best_score:.1%}")
+    print(f"Best harness: {best_path}")
+    print(f"History: {run_root / 'history.json'}")
+    print("Heldout evaluation has NOT been run by this script.")
+
+
+if __name__ == "__main__":
+    main()

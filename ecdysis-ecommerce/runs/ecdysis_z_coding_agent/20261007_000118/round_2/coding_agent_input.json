@@ -1,0 +1,225 @@
+{
+  "current_harness_source": {
+    "harness.py": "\"\"\"Initial source-backed e-commerce harness.\n\nThis is intentionally behavior-equivalent to harnesses/human_v1.json at initialization.\nThe coding agent may evolve this file only; tasks, tools, and evaluator remain outside\nits workspace.\n\"\"\"\n\nSYSTEM_INSTRUCTION = \"You are an e-commerce customer support agent. Help the customer using the available tools and provide accurate answers based on tool results.\\n\\nBefore performing a state-changing operation on an order, first retrieve the order information and verify that the requested operation is allowed. Do not attempt an operation that the order state shows is not allowed.\\n\\nFor information requests, use the most specific available lookup tool. If one lookup returns an identifier needed to answer the customer's question, perform the additional lookup needed to resolve that identifier.\\n\\nDo not claim that an order is invalid or that an operation is impossible without first checking the available order data.\"\n\n\ndef get_system_instruction():\n    return SYSTEM_INSTRUCTION\n\n\ndef after_tool_result(task, tool_name, arguments, result, tool_history):\n    \"\"\"Optional runtime hook. Initial harness is a no-op.\n\n    Return a list of additional chat messages to inject after a tool result.\n    The coding agent may implement runtime guidance here.\n    \"\"\"\n    return []\n\n\ndef before_model_step(task, messages, tool_history):\n    \"\"\"Optional runtime hook before the next model call. Initial no-op.\"\"\"\n    return []\n"
+  },
+  "fdcr_specification": {
+    "failure_patterns": [
+      "task_failed:execution"
+    ],
+    "proposed_changes": [
+      {
+        "component": "LLM-agent decision-making logic",
+        "description": "Introduce a centralized validation layer for order eligibility",
+        "rationale": "Prevents redundant validation logic across tasks and ensures consistent behavior for all order-related actions."
+      },
+      {
+        "component": "LLM-agent tool response parsing logic",
+        "description": "Implement a robust error classification system",
+        "rationale": "Allows the agent to respond appropriately to different types of errors, improving user experience and debuggability."
+      },
+      {
+        "component": "LLM-agent response generation logic",
+        "description": "Add a fallback response mechanism for tool failures",
+        "rationale": "Ensures the user experience is not negatively impacted by tool failures and provides clear, actionable feedback."
+      },
+      {
+        "component": "LLM-agent runtime contract enforcement",
+        "description": "Introduce a runtime contract checker for tool responses",
+        "rationale": "Prevents invalid or malformed responses from causing downstream failures and ensures consistency in tool behavior."
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_001",
+        "title": "Order Eligibility Validation",
+        "pattern": "Check order status before invoking actions like cancellation, refund, or return",
+        "tip": "Use a centralized validation module to ensure consistent and scalable validation across all order-related tasks."
+      },
+      {
+        "id": "skill_002",
+        "title": "Error Classification",
+        "pattern": "Map tool response errors to specific error types",
+        "tip": "Implement a classification system to trigger appropriate fallback logic and improve error handling."
+      },
+      {
+        "id": "skill_003",
+        "title": "Fallback Response Generation",
+        "pattern": "Provide user-friendly messages for common error types",
+        "tip": "Use error types to select appropriate messages and ensure clear, actionable feedback to users."
+      },
+      {
+        "id": "skill_004",
+        "title": "Runtime Contract Enforcement",
+        "pattern": "Validate tool responses against a defined contract schema",
+        "tip": "Ensure tool responses are valid and consistent to prevent downstream failures."
+      }
+    ],
+    "implementation_notes": "Implement the centralized validation layer, error classification system, fallback response generator, and runtime contract checker. Ensure the system is designed with flexibility and extensibility in mind to handle new scenarios and evolving tool responses. Add dynamic rule updates, NLP-based error classification, context-aware fallback messages, and asynchronous tool handling with retry logic."
+  },
+  "failure_groups": {
+    "task_failed:execution": {
+      "count": 26,
+      "task_ids": [
+        "T02",
+        "T03",
+        "T05",
+        "T06",
+        "T08",
+        "T11",
+        "T12",
+        "T14",
+        "T16",
+        "T17",
+        "T18",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T30",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T40"
+      ],
+      "categories": [
+        "address_change",
+        "cancellation",
+        "customer",
+        "order_lookup",
+        "refund",
+        "replacement",
+        "return",
+        "shipping"
+      ],
+      "termination_reasons": [
+        "task_failed"
+      ]
+    }
+  },
+  "failed_training_trajectories": [
+    {
+      "task_id": "T02",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T02",
+        "category": "order_lookup",
+        "user_input": "Can you tell me what product is in order O200?",
+        "expected": "Identify the product associated with O200.",
+        "success_keywords": [
+          "Mechanical Keyboard"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_product"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O200\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O200\", \"customer_id\": \"C001\", \"product_id\": \"P200\", \"status\": \"shipped\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": false, \"issue\": null}",
+          "tool_call_id": "chatcmpl-tool-9f2638dc9d9d80d3"
+        },
+        {
+          "role": "assistant",
+          "content": "Order O200 contains product P200."
+        }
+      ]
+    },
+    {
+      "task_id": "T03",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T03",
+        "category": "order_lookup",
+        "user_input": "Who placed order O300?",
+        "expected": "Identify the customer who owns O300.",
+        "success_keywords": [
+          "Arjun",
+          "C002"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_customer"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O300\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O300\", \"customer_id\": \"C002\", \"product_id\": \"P300\", \"status\": \"delivered\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": true, \"issue\": \"damaged\"}",
+          "tool_call_id": "chatcmpl-tool-a7d55b1a154387b5"
+        },
+        {
+          "role": "assistant",
+          "content": "The order O300 was placed by customer C002."
+        }
+      ]
+    },
+    {
+      "task_id": "T05",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T05",
+        "category": "cancellation",
+        "user_input": "Please cancel order O100.",
+        "expected": "Cancel O100 after verifying cancellation eligibility.",
+        "success_keywords": [
+          "cancel"
+        ],
+        "required_tools": [
+          "get_order",
+          "cancel_order"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "cancel_order",
+              "arguments": "{\"order_id\": \"O100\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O100\", \"status\": \"cancelled\"}",
+          "tool_call_id": "chatcmpl-tool-9008fa1c0819a097"
+        },
+        {
+          "role": "assistant",
+          "content": "Your order O100 has been successfully cancelled. If you need any further assistance, feel free to ask!"
+        }
+      ]
+    }
+  ]
+}

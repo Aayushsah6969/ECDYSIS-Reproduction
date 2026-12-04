@@ -1,0 +1,9 @@
+{
+  "split": "smoke",
+  "harness": "initial",
+  "model": "./Qwen3-8B",
+  "tasks": 2,
+  "successes": 2.0,
+  "success_rate": 1.0,
+  "mean_steps": 2.5
+}

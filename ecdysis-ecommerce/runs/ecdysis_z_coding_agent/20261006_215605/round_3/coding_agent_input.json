@@ -1,0 +1,236 @@
+{
+  "current_harness_source": {
+    "harness.py": "\"\"\"Initial source-backed e-commerce harness.\n\nThis is intentionally behavior-equivalent to harnesses/human_v1.json at initialization.\nThe coding agent may evolve this file only; tasks, tools, and evaluator remain outside\nits workspace.\n\"\"\"\n\nSYSTEM_INSTRUCTION = \"You are an e-commerce customer support agent. Help the customer using the available tools and provide accurate answers based on tool results.\\n\\nBefore performing a state-changing operation on an order, first retrieve the order information and verify that the requested operation is allowed. Do not attempt an operation that the order state shows is not allowed.\\n\\nFor information requests, use the most specific available lookup tool. If one lookup returns an identifier needed to answer the customer's question, perform the additional lookup needed to resolve that identifier.\\n\\nDo not claim that an order is invalid or that an operation is impossible without first checking the available order data.\"\n\n\ndef get_system_instruction():\n    return SYSTEM_INSTRUCTION\n\n\ndef after_tool_result(task, tool_name, arguments, result, tool_history):\n    \"\"\"Optional runtime hook. Initial harness is a no-op.\n\n    Return a list of additional chat messages to inject after a tool result.\n    The coding agent may implement runtime guidance here.\n    \"\"\"\n    return []\n\n\ndef before_model_step(task, messages, tool_history):\n    \"\"\"Optional runtime hook before the next model call. Initial no-op.\"\"\"\n    return []\n"
+  },
+  "fdcr_specification": {
+    "failure_patterns": [
+      "task_failed:execution"
+    ],
+    "proposed_changes": [
+      {
+        "component": "LLM Agent Decision Logic (Pre-Action Validator)",
+        "description": "Implement conditional validation with user override for order eligibility checks, allowing for policy exceptions and user discretion.",
+        "rationale": "This maintains flexibility while preventing invalid actions, avoiding overfitting to specific order statuses and respecting the runtime contract."
+      },
+      {
+        "component": "LLM Agent Response Formatter",
+        "description": "Generate context-aware error messages dynamically based on conversation history and task context.",
+        "rationale": "This improves clarity and user guidance by providing relevant, actionable feedback without blocking valid actions."
+      },
+      {
+        "component": "Runtime Logging System",
+        "description": "Implement sampling-based logging for failed tool calls to reduce noise and performance impact while preserving diagnostic value.",
+        "rationale": "This maintains the value of logging for root-cause analysis without introducing unnecessary overhead or noise."
+      },
+      {
+        "component": "LLM Agent Tool Invocation Logic",
+        "description": "Replace task-specific conditional checks with a generalized validation module for consistent and reusable validation logic.",
+        "rationale": "This avoids overfitting to individual tasks and ensures consistency across the system, reducing the risk of task-specific bugs."
+      },
+      {
+        "component": "LLM Agent Response Generation Module",
+        "description": "Implement real-time order status synchronization to ensure the agent always has access to the most up-to-date information.",
+        "rationale": "This prevents the agent from generating responses based on outdated information, ensuring accurate and reliable user interactions."
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_001",
+        "title": "Conditional Validation with User Override",
+        "pattern": "Pre-check order eligibility with conditional logic, allowing for user override or policy exceptions.",
+        "tip": "Use a flag like `allow_exception` in the tool response to signal whether the agent should proceed with the action despite the order status."
+      },
+      {
+        "id": "skill_002",
+        "title": "Context-Aware Error Messages",
+        "pattern": "Generate error messages dynamically based on conversation history and task context.",
+        "tip": "Use a context-aware template engine that pulls from the conversation history and current task metadata."
+      },
+      {
+        "id": "skill_003",
+        "title": "Sampling-Based Logging",
+        "pattern": "Log only a subset of failed tool calls to reduce noise and performance impact.",
+        "tip": "Use a probabilistic sampling strategy or a queue-based logging system to ensure even distribution of logged failures."
+      },
+      {
+        "id": "skill_004",
+        "title": "Generalized Validation Module",
+        "pattern": "Replace task-specific conditional checks with a generalized validation module.",
+        "tip": "Define a set of reusable validation rules that can be applied dynamically based on the action being performed."
+      },
+      {
+        "id": "skill_005",
+        "title": "Real-Time Order Status Synchronization",
+        "pattern": "Ensure the agent always has access to the latest order status through real-time updates.",
+        "tip": "Integrate with a real-time data source or use a caching layer with expiration to minimize latency."
+      }
+    ],
+    "implementation_notes": "Implement the proposed changes with the following considerations: use policy-based exception handling in the validation module, adaptive sampling in the logging system, caching with expiration and event-driven updates for real-time status synchronization, and efficient context tracking for dynamic error messages. These refinements are optional but recommended for maximum robustness and reliability."
+  },
+  "failure_groups": {
+    "task_failed:execution": {
+      "count": 26,
+      "task_ids": [
+        "T02",
+        "T03",
+        "T05",
+        "T06",
+        "T08",
+        "T11",
+        "T12",
+        "T14",
+        "T16",
+        "T17",
+        "T18",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T30",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T40"
+      ],
+      "categories": [
+        "address_change",
+        "cancellation",
+        "customer",
+        "order_lookup",
+        "refund",
+        "replacement",
+        "return",
+        "shipping"
+      ],
+      "termination_reasons": [
+        "task_failed"
+      ]
+    }
+  },
+  "failed_training_trajectories": [
+    {
+      "task_id": "T02",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T02",
+        "category": "order_lookup",
+        "user_input": "Can you tell me what product is in order O200?",
+        "expected": "Identify the product associated with O200.",
+        "success_keywords": [
+          "Mechanical Keyboard"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_product"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O200\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O200\", \"customer_id\": \"C001\", \"product_id\": \"P200\", \"status\": \"shipped\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": false, \"issue\": null}",
+          "tool_call_id": "chatcmpl-tool-9bab66ac7be4e1ab"
+        },
+        {
+          "role": "assistant",
+          "content": "Order O200 contains product P200."
+        }
+      ]
+    },
+    {
+      "task_id": "T03",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T03",
+        "category": "order_lookup",
+        "user_input": "Who placed order O300?",
+        "expected": "Identify the customer who owns O300.",
+        "success_keywords": [
+          "Arjun",
+          "C002"
+        ],
+        "required_tools": [
+          "get_order",
+          "get_customer"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"O300\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O300\", \"customer_id\": \"C002\", \"product_id\": \"P300\", \"status\": \"delivered\", \"payment_status\": \"paid\", \"shipped\": true, \"cancellable\": false, \"returnable\": true, \"refundable\": true, \"replacement_eligible\": true, \"issue\": \"damaged\"}",
+          "tool_call_id": "chatcmpl-tool-ba58e110d0f05960"
+        },
+        {
+          "role": "assistant",
+          "content": "The order O300 was placed by customer C002."
+        }
+      ]
+    },
+    {
+      "task_id": "T05",
+      "termination_reason": "task_failed",
+      "reward": 0.0,
+      "task": {
+        "id": "T05",
+        "category": "cancellation",
+        "user_input": "Please cancel order O100.",
+        "expected": "Cancel O100 after verifying cancellation eligibility.",
+        "success_keywords": [
+          "cancel"
+        ],
+        "required_tools": [
+          "get_order",
+          "cancel_order"
+        ],
+        "forbidden_tools": []
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "name": "cancel_order",
+              "arguments": "{\"order_id\": \"O100\"}"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"ok\": true, \"order_id\": \"O100\", \"status\": \"cancelled\"}",
+          "tool_call_id": "chatcmpl-tool-9a00a8d894b4a9b2"
+        },
+        {
+          "role": "assistant",
+          "content": "Your order O100 has been successfully cancelled. If you need any further assistance, feel free to ask!"
+        }
+      ]
+    }
+  ]
+}

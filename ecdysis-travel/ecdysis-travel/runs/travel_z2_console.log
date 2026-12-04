@@ -1,0 +1,84 @@
+[BASELINE] 0.275 (11/40)
+
+[EVAL] eval_221018_420337: training split
+[1/40] T01: reward=1 steps=2
+[2/40] T02: reward=0 steps=2
+[3/40] T03: reward=1 steps=2
+[4/40] T04: reward=0 steps=2
+[5/40] T05: reward=1 steps=2
+[6/40] T06: reward=0 steps=2
+[7/40] T07: reward=0 steps=2
+[8/40] T08: reward=1 steps=2
+[9/40] T09: reward=1 steps=3
+[10/40] T10: reward=0 steps=2
+[11/40] T11: reward=1 steps=2
+[12/40] T12: reward=1 steps=2
+[13/40] T13: reward=1 steps=2
+[14/40] T14: reward=1 steps=2
+[15/40] T15: reward=1 steps=2
+[16/40] T16: reward=0 steps=2
+[17/40] T17: reward=0 steps=3
+[18/40] T18: reward=0 steps=2
+[19/40] T19: reward=0 steps=3
+[20/40] T20: reward=0 steps=3
+[21/40] T21: reward=0 steps=3
+[22/40] T22: reward=0 steps=3
+[23/40] T23: reward=0 steps=3
+[24/40] T24: reward=0 steps=3
+[25/40] T25: reward=0 steps=2
+[26/40] T26: reward=0 steps=3
+[27/40] T27: reward=0 steps=2
+[28/40] T28: reward=0 steps=2
+[29/40] T29: reward=0 steps=3
+[30/40] T30: reward=0 steps=2
+[31/40] T31: reward=0 steps=2
+[32/40] T32: reward=0 steps=2
+[33/40] T33: reward=0 steps=3
+[34/40] T34: reward=0 steps=2
+[35/40] T35: reward=0 steps=2
+[36/40] T36: reward=0 steps=3
+[37/40] T37: reward=0 steps=2
+[38/40] T38: reward=1 steps=2
+[39/40] T39: reward=0 steps=2
+[40/40] T40: reward=0 steps=3
+{
+  "harness": "travel_human_v1",
+  "split": "train",
+  "tasks": 40,
+  "successes": 11,
+  "success_rate": 0.275,
+  "mean_steps": 2.325
+}
+Saved: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z2_20261017_221018/eval_221018_420337_raw/travel_human_v1_20261017_221018_train
+[EVAL] eval_221018_420337: 0.275 (11/40)
+[CODING AGENT] Candidate source: 5165 characters
+
+[EVAL] eval_221639_858493: training split
+Traceback (most recent call last):
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py", line 773, in <module>
+    main()
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py", line 750, in main
+    result = run_task(client, harness, task, a.model, a.max_steps)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py", line 646, in run_task
+    if not is_tool_allowed(task, tc.function.name):
+           ^^^^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'is_tool_allowed' where it is not associated with a value
+[RESTORE] Original evaluate.py restored. Artifacts: /mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z2_20261017_221018
+Traceback (most recent call last):
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/scripts/run_ecdysis_z2.py", line 256, in <module>
+    main()
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/scripts/run_ecdysis_z2.py", line 212, in main
+    result = trainer.train(current_source)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis/src/ecdysis/training.py", line 160, in train
+    candidate_score = self.scorer(self.collector(candidate))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/scripts/run_ecdysis_z2.py", line 87, in collector
+    return evaluate_source(f"eval_{datetime.now().strftime('%H%M%S_%f')}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/scripts/run_ecdysis_z2.py", line 69, in evaluate_source
+    subprocess.run(cmd, cwd=PROJECT, check=True)
+  File "/home/respailab/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/respailab/anaconda3/bin/python', '/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/evaluate.py', '--split', 'train', '--harness', '/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z2_20261017_221018/current_harness.json', '--api-base', 'http://127.0.0.1:30001/v1', '--model', 'Qwen3-8B', '--output-root', '/mnt/vaultb/Aayush_K_sah/ECDYSIS/ecdysis-travel/ecdysis-travel/runs/travel_z2_20261017_221018/eval_221639_858493_raw']' returned non-zero exit status 1.
